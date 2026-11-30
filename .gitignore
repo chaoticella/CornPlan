@@ -1,0 +1,29 @@
+# Build & compiler outputs (sbt & scala-cli)
+target/
+project/target/
+project/project/
+.scala-build/
+**/.scala-build/
+.bloop/
+.bsp/
+**/.bsp/
+.metals/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.iml
+
+# Logs & temporary files
+*.log
+.tmp/
+
+# Local SQLite database (hapus baris ini jika ingin ikut meng-commit database)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS files
+.DS_Store
+Thumbs.db
