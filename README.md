@@ -101,10 +101,3 @@ Setelah server aktif, buka peramban web (browser) di alamat:
 👉 **`http://localhost:8080`**
 
 ---
-
-## 🧪 Menjalankan Pengujian Otomatis (Unit Tests)
-Untuk menguji seluruh 9 konsep fungsional dan operasi CRUD database secara otomatis:
-```bash
-scala-cli run src/main/scala src/test/scala --main-class cornplan.RunAllTests
-```
-Hasil pengujian akan menampilkan status kelulusan 100% untuk setiap konsep FP dan database SQLite.
