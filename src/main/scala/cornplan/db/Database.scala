@@ -92,19 +92,19 @@ object Database {
     val products = getAllProducts()
     if (products.isEmpty) {
       val defaultProducts = List(
-        ("Benih Jagung Hibrida BISI 18", "Benih", "Kg", 115000.0, 250.0, "Benih unggul tongkol ganda, potensi hasil 12-13 ton/Ha, tahan karat daun."),
-        ("Benih Jagung Pioneer P35", "Benih", "Kg", 125000.0, 180.0, "Benih tahan kekeringan, rendemen tinggi, cocok untuk tanah tadah hujan."),
-        ("Benih Jagung NK 212", "Benih", "Kg", 105000.0, 200.0, "Tahan penyakit bulai, batang kokoh dan berbobot berat saat dipipil."),
-        ("Pupuk Urea Prill Petrokimia", "Pupuk", "Zak (50Kg)", 320000.0, 120.0, "Pupuk nitrogen murni untuk memacu pertumbuhan vegetatif awal jagung."),
-        ("Pupuk NPK Phonska Plus 15-15-15", "Pupuk", "Zak (50Kg)", 450000.0, 100.0, "Pupuk majemuk untuk pembentukan tongkol jagung padat dan berbobot."),
-        ("Pupuk Organik Granul Kompos", "Pupuk", "Karung (40Kg)", 45000.0, 300.0, "Meningkatkan kegemburan tanah dan kapasitas serap air lahan jagung."),
-        ("Herbisida Gramoxone 276 SL", "Pestisida", "Liter", 98000.0, 80.0, "Pengendalian gulma berdaun lebar dan rumput liar saat olah tanah pra-tanam."),
-        ("Insektisida Prevathon 50 SC", "Pestisida", "Botol (250ml)", 145000.0, 60.0, "Efektif membasmi ulat grayak jagung (Spodoptera frugiperda / FAW)."),
-        ("Fungisida Amistartop 325 SC", "Pestisida", "Botol (250ml)", 170000.0, 50.0, "Mencegah penyakit hawar daun dan busuk pelepah pada jagung."),
-        ("Upah Olah Tanah & Bajak Traktor", "Tenaga Kerja", "Ha", 1200000.0, 100.0, "Sewa traktor dan operator untuk membajak dan membuat bedengan."),
-        ("Upah Tanam & Pemupukan Dasar", "Tenaga Kerja", "HOK", 90000.0, 500.0, "Hari Orang Kerja penugalan benih dan pemupukan awal secara presisi."),
-        ("Upah Pemeliharaan & Semprot", "Tenaga Kerja", "HOK", 85000.0, 500.0, "Hari Orang Kerja penyiangan gulma dan pemeliharaan rutin."),
-        ("Upah Panen & Angkut Tongkol", "Tenaga Kerja", "Ha", 1500000.0, 100.0, "Pemetikan jagung dari ladang dan pengangkutan ke tempat penjemuran.")
+        ("Benih Jagung Hibrida BISI 18", "Benih", "Kg", 115000.0, 250.0, ""),
+        ("Benih Jagung Pioneer P35", "Benih", "Kg", 125000.0, 180.0, ""),
+        ("Benih Jagung NK 212", "Benih", "Kg", 105000.0, 200.0, ""),
+        ("Pupuk Urea Prill Petrokimia", "Pupuk", "Zak (50Kg)", 320000.0, 120.0, ""),
+        ("Pupuk NPK Phonska Plus 15-15-15", "Pupuk", "Zak (50Kg)", 450000.0, 100.0, ""),
+        ("Pupuk Organik Granul Kompos", "Pupuk", "Karung (40Kg)", 45000.0, 300.0, ""),
+        ("Herbisida Gramoxone 276 SL", "Pestisida", "Liter", 98000.0, 80.0, ""),
+        ("Insektisida Prevathon 50 SC", "Pestisida", "Botol (250ml)", 145000.0, 60.0, ""),
+        ("Fungisida Amistartop 325 SC", "Pestisida", "Botol (250ml)", 170000.0, 50.0, ""),
+        ("Upah Olah Tanah & Bajak Traktor", "Tenaga Kerja", "Ha", 1200000.0, 100.0, ""),
+        ("Upah Tanam & Pemupukan Dasar", "Tenaga Kerja", "HOK", 90000.0, 500.0, ""),
+        ("Upah Pemeliharaan & Semprot", "Tenaga Kerja", "HOK", 85000.0, 500.0, ""),
+        ("Upah Panen & Angkut Tongkol", "Tenaga Kerja", "Ha", 1500000.0, 100.0, "")
       )
       defaultProducts.foreach { case (name, cat, unit, price, stock, desc) =>
         createProduct(name, cat, unit, price, stock, desc)

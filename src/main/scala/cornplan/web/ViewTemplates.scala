@@ -278,13 +278,6 @@ object ViewTemplates {
     // Tabel Pilihan Sarana Produksi
     val productsRowsHtml = products.zipWithIndex.map { case (p, idx) =>
       val defaultQty = itemQtyMap.getOrElse(p.id, 0.0)
-      val icon = p.category match {
-        case "Benih" => "🌱"
-        case "Pupuk" => "🧪"
-        case "Pestisida" => "🛡️"
-        case "Tenaga Kerja" => "🧑‍🌾"
-        case _ => "📦"
-      }
       val badgeColor = p.category match {
         case "Benih" => "bg-success"
         case "Pupuk" => "bg-primary"
@@ -297,8 +290,7 @@ object ViewTemplates {
       <tr>
         <td class="text-center align-middle">${idx + 1}</td>
         <td class="align-middle">
-          <strong>$icon ${p.name}</strong>
-          <br><small class="text-muted">${p.description}</small>
+          <strong>${p.name}</strong>
         </td>
         <td class="align-middle"><span class="badge $badgeColor">${p.category}</span></td>
         <td class="align-middle text-end currency-text">Rp ${FunctionalCore.formatCurrency(p.basePrice)}</td>
@@ -450,57 +442,6 @@ object ViewTemplates {
     <div class="mt-5">
       $resultSectionHtml
     </div>
-
-    <!-- JAVASCRIPT BANTUAN UNTUK PENGGUNA GAPTEK -->
-    <script>
-      function autoFillRecommendations() {
-        const land = parseFloat(document.getElementById('landArea').value) || 1.0;
-        
-        // Standar kebutuhan agronomi jagung per 1 Hektar:
-        // - Benih: ~20 Kg / Ha
-        // - Urea: ~300 Kg (6 Zak 50Kg) / Ha
-        // - NPK Phonska: ~200 Kg (4 Zak 50Kg) / Ha
-        // - Kompos Organik: ~20 Karung / Ha
-        // - Herbisida: ~3 Liter / Ha
-        // - Insektisida: ~2 Botol / Ha
-        // - Fungisida: ~1 Botol / Ha
-        // - Olah Tanah: 1 Ha
-        // - Tanam: ~20 HOK / Ha
-        // - Pemeliharaan: ~25 HOK / Ha
-        // - Panen: 1 Ha
-
-        const inputs = document.querySelectorAll('.item-qty-input');
-        inputs.forEach(input => {
-          const rowText = input.closest('tr').innerText.toLowerCase();
-          
-          if (rowText.includes('bisi 18') || rowText.includes('benih')) {
-            input.value = (20 * land).toFixed(0);
-          } else if (rowText.includes('urea')) {
-            input.value = (6 * land).toFixed(0);
-          } else if (rowText.includes('phonska')) {
-            input.value = (4 * land).toFixed(0);
-          } else if (rowText.includes('kompos') || rowText.includes('organik')) {
-            input.value = (20 * land).toFixed(0);
-          } else if (rowText.includes('gramoxone') || rowText.includes('herbisida')) {
-            input.value = (3 * land).toFixed(0);
-          } else if (rowText.includes('prevathon') || rowText.includes('insektisida')) {
-            input.value = (2 * land).toFixed(0);
-          } else if (rowText.includes('amistartop') || rowText.includes('fungisida')) {
-            input.value = (1 * land).toFixed(0);
-          } else if (rowText.includes('olah tanah')) {
-            input.value = land.toFixed(1);
-          } else if (rowText.includes('tanam &')) {
-            input.value = (20 * land).toFixed(0);
-          } else if (rowText.includes('pemeliharaan')) {
-            input.value = (25 * land).toFixed(0);
-          } else if (rowText.includes('panen & angkut')) {
-            input.value = land.toFixed(1);
-          }
-        });
-
-        alert("Takaran sarana produksi berhasil disesuaikan secara otomatis untuk lahan seluas " + land + " Hektar!");
-      }
-    </script>
     """
 
     layout("Perencanaan & Simulasi", "simulasi", content)
@@ -660,10 +601,10 @@ object ViewTemplates {
 
       </div>
 
-      <!-- TABEL RINCIAN PER KATEGORI & DANA CADANGAN IKILIM -->
+      <!-- TABEL RINCIAN PER KATEGORI -->
       <div class="row g-4 mb-4">
         
-        <div class="col-lg-6">
+        <div class="col-12">
           <div class="card card-custom p-3 h-100">
             <h5 class="fw-bold text-dark border-bottom pb-2">
               <i class="bi bi-pie-chart-fill text-success me-2"></i> Rekapitulasi Biaya per Kategori
@@ -693,36 +634,13 @@ object ViewTemplates {
           </div>
         </div>
 
-        <div class="col-lg-6">
-          <div class="card card-custom p-3 h-100">
-            <h5 class="fw-bold text-dark border-bottom pb-2">
-              <i class="bi bi-cloud-lightning-rain-fill text-warning me-2"></i> Penjelasan Mitigasi Risiko Iklim 15%
-            </h5>
-            <div class="small text-secondary mt-2">
-              <p>Sesuai proposal <strong>Bab 3.1.3</strong>, pertanian jagung sangat rentan terhadap anomali cuaca (hujan berlebih atau kemarau panjang). Dana cadangan <strong>15% (Rp ${FunctionalCore.formatCurrency(b.climateRiskBuffer)})</strong> secara otomatis dihitung oleh sistem fungsional untuk mengantisipasi:</p>
-              <ul>
-                <li>Penyulaman benih jagung jika terjadi gagal tumbuh akibat curah hujan tinggi.</li>
-                <li>Penyemprotan insektisida darurat jika terjadi ledakan hama ulat grayak.</li>
-                <li>Biaya pompa irigasi tambahan jika terjadi kekeringan mendadak.</li>
-              </ul>
-              <div class="alert alert-light border small mb-0">
-                <strong>Rumus Fungsional Murni:</strong><br>
-                <code>Total Modal = Biaya Produksi Disesuaikan + (Biaya Disesuaikan × 15%)</code>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
 
       <!-- SIMULASI ARUS KAS BERTAHAP SECARA REKURSIF (FP RECURSION PROOF) -->
       <div class="card card-custom p-4 mb-4 border-start border-4 border-info">
         <h5 class="fw-bold text-dark mb-1">
-          <i class="bi bi-clock-history text-info me-2"></i> Simulasi Arus Kas Bertahap (Hasil Eksekusi Fungsi Rekursif FP)
+          <i class="bi bi-clock-history text-info me-2"></i> Simulasi Arus Kas Bertahap
         </h5>
-        <p class="small text-muted mb-3">
-          Fungsi rekursif <code>simulateStagedCashFlow</code> menelusuri pengeluaran modal per tahapan tanam untuk mendeteksi apakah petani kehabisan uang kas di tengah jalan sebelum panen.
-        </p>
 
         <div class="table-responsive">
           <table class="table table-bordered align-middle">
@@ -787,13 +705,6 @@ object ViewTemplates {
     }.getOrElse("")
 
     val rowsHtml = products.zipWithIndex.map { case (p, idx) =>
-      val icon = p.category match {
-        case "Benih" => "🌱"
-        case "Pupuk" => "🧪"
-        case "Pestisida" => "🛡️"
-        case "Tenaga Kerja" => "🧑‍🌾"
-        case _ => "📦"
-      }
       val badgeColor = p.category match {
         case "Benih" => "bg-success"
         case "Pupuk" => "bg-primary"
@@ -806,8 +717,7 @@ object ViewTemplates {
       <tr>
         <td class="text-center align-middle">${idx + 1}</td>
         <td class="align-middle">
-          <strong>$icon ${p.name}</strong>
-          <br><small class="text-muted">${p.description}</small>
+          <strong>${p.name}</strong>
         </td>
         <td class="align-middle"><span class="badge $badgeColor">${p.category}</span></td>
         <td class="align-middle text-center">${p.unit}</td>
@@ -940,10 +850,10 @@ object ViewTemplates {
                 <div class="col-6">
                   <label class="form-label fw-bold">Kategori:</label>
                   <select class="form-select" name="category" required>
-                    <option value="Benih">🌱 Benih Jagung</option>
-                    <option value="Pupuk">🧪 Pupuk Tanaman</option>
-                    <option value="Pestisida">🛡️ Pestisida & Obat</option>
-                    <option value="Tenaga Kerja">🧑‍🌾 Tenaga Kerja / Alat</option>
+                    <option value="Benih">Benih Jagung</option>
+                    <option value="Pupuk">Pupuk Tanaman</option>
+                    <option value="Pestisida">Pestisida & Obat</option>
+                    <option value="Tenaga Kerja">Tenaga Kerja / Alat</option>
                   </select>
                 </div>
                 <div class="col-6">
