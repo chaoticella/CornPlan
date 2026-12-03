@@ -1,56 +1,31 @@
 package cornplan.model
 
-/**
- * ============================================================================
- * KUMPULAN MODEL DATA IMMUTABLE (CASE CLASS)
- * Sesuai Ketentuan RTM Pemrograman Fungsional:
- * "Minimal 3 model data menggunakan case class dengan data immutable"
- * ============================================================================
- */
-
-/**
- * 1. Model Data Produk / Sarana Produksi Pertanian Jagung (Immutable)
- * Merepresentasikan barang sarana produksi (Benih, Pupuk, Pestisida, Tenaga Kerja)
- * yang dapat dibeli, ditambah, diubah, atau dihapus (CRUD).
- */
 case class Product(
     id: Long,
     name: String,
-    category: String,       // Benih | Pupuk | Pestisida | Tenaga Kerja
-    unit: String,           // Kg, Zak 50Kg, Liter, HOK, dll.
-    basePrice: Double,      // Harga satuan standar (Rp)
-    stock: Double,          // Stok atau kapasitas yang tersedia
-    description: String     // Keterangan spesifikasi
+    category: String,
+    unit: String,
+    basePrice: Double,
+    stock: Double,
+    description: String
 )
 
-/**
- * 3. Model Data Item Anggaran Perencanaan Tanam (Immutable)
- * Merepresentasikan alokasi produk dalam sebuah rencana tanam lahan,
- * memuat harga sebelum dan setelah penyesuaian (dynamic pricing).
- */
 case class BudgetItem(
     productId: Long,
     productName: String,
     category: String,
     unit: String,
-    unitPrice: Double,      // Harga satuan asli (sebelum penyesuaian)
-    quantity: Double,       // Jumlah kebutuhan
-    adjustedPrice: Double   // Harga setelah inflasi & diskon benih
+    unitPrice: Double,
+    quantity: Double,
+    adjustedPrice: Double
 ) {
-  // Nilai subtotal asli sebelum dynamic pricing
   def baseSubtotal: Double = unitPrice * quantity
 
-  // Nilai subtotal setelah dynamic pricing
   def adjustedSubtotal: Double = adjustedPrice * quantity
 
-  // Selisih nilai akibat penyesuaian pasar
   def priceDiff: Double = adjustedSubtotal - baseSubtotal
 }
 
-/**
- * 4. Model Data Rencana Produksi Lahan (Immutable)
- * Menyimpan seluruh data parameter perencanaan pertanian jagung.
- */
 case class ProductionPlan(
     id: Long,
     planName: String,
@@ -63,46 +38,56 @@ case class ProductionPlan(
     items: List[BudgetItem]
 )
 
-/**
- * 5. Model Data Rekapitulasi Biaya (Cost Breakdown)
- */
+case class SimulationWizardState(
+    planName: String,
+    landAreaHa: Double,
+    initialCapital: Double,
+    inflationPct: Double,
+    seedDiscountPct: Double,
+    sellingPricePerKg: Double,
+    quantities: Map[Long, Double]
+)
+
+object SimulationWizardState {
+  val default: SimulationWizardState = SimulationWizardState(
+    planName = "Rencana Tanam Musim Kemarau 1",
+    landAreaHa = 2.0,
+    initialCapital = 40000000.0,
+    inflationPct = 5.0,
+    seedDiscountPct = 10.0,
+    sellingPricePerKg = 5500.0,
+    quantities = Map.empty
+  )
+}
+
 case class CostBreakdown(
     totalBaseCost: Double,
     totalAdjustedCost: Double,
     categoryTotals: Map[String, Double],
-    climateRiskBuffer: Double,          // Dana cadangan risiko iklim 15%
-    totalRequiredCapital: Double        // Biaya Tanam + Risiko Iklim
+    climateRiskBuffer: Double,
+    totalRequiredCapital: Double
 )
 
-/**
- * 6. Model Data Evaluasi Arus Kas & Ketahanan Modal (Cash Flow Status)
- */
 case class CashFlowStatus(
     initialCapital: Double,
     totalRequiredCapital: Double,
-    difference: Double,                 // initialCapital - totalRequiredCapital
-    isSufficient: Boolean,              // true jika modal mencukupi
+    difference: Double,
+    isSufficient: Boolean,
     statusLabel: String,
     adviceMessage: String
 )
 
-/**
- * 7. Model Data Estimasi Hasil Panen (Yield Estimation) & Omset
- */
 case class HarvestEstimate(
     landAreaHa: Double,
-    yieldPerHaTon: Double,              // Estimasi rata-rata panen per Ha (~6.5 Ton)
+    yieldPerHaTon: Double,              
     totalYieldKg: Double,
     totalYieldTon: Double,
     sellingPricePerKg: Double,
-    estimatedGrossRevenue: Double,      // Omset Penjualan Jagung
-    netProfit: Double,                  // Omset - Total Biaya yang Dibutuhkan
-    roiPercentage: Double               // Return on Investment (%)
+    estimatedGrossRevenue: Double,
+    netProfit: Double,
+    roiPercentage: Double
 )
 
-/**
- * 8. Model Data Milestone Penyerapan Arus Kas Bertahap (Hasil Rekursi)
- */
 case class CashFlowMilestone(
     phaseStep: Int,
     phaseName: String,
@@ -112,9 +97,6 @@ case class CashFlowMilestone(
     isDeficit: Boolean
 )
 
-/**
- * 9. Model Laporan Simulasi Lengkap (Agregat)
- */
 case class FullSimulationReport(
     plan: ProductionPlan,
     breakdown: CostBreakdown,
@@ -122,3 +104,53 @@ case class FullSimulationReport(
     harvest: HarvestEstimate,
     milestones: List[CashFlowMilestone]
 )
+
+case class Account(
+    id: Long,
+    username: String,
+    fullName: String,
+    role: String,
+    createdAt: String
+)
+enum ModeOptimasi {
+  case PenyelamatAnggaran
+  case OptimasiSurplus
+}
+
+enum StrategiOptimasi {
+  case ProteksiLapangan
+  case EfisiensiEkonomis
+  case SkalaProporsional
+}
+
+case class RekomendasiItem(
+    nama: String,
+    kategori: String,
+    hargaSatuan: Double,
+    jumlahAwal: Int,
+    jumlahRekomendasi: Int,
+    subtotalRekomendasi: Double,
+    skorPrioritas: Int,
+    productId: Long = 0L
+) {
+
+  def selisihJumlah: Int = jumlahRekomendasi - jumlahAwal
+
+  def isDisesuaikan: Boolean = selisihJumlah != 0
+}
+
+case class HasilOptimasiAnggaran(
+    mode: ModeOptimasi,
+    items: List[RekomendasiItem],
+    totalBiayaRekomendasi: Double,
+    sisaKas: Double,
+    catatanEfisiensi: String,
+    cadanganRisikoIklim: Double = 0.0,
+    strategi: StrategiOptimasi = StrategiOptimasi.EfisiensiEkonomis,
+    judulStrategi: String = "Efisiensi Ekonomis",
+    deskripsiStrategi: String = "Alokasi berdasarkan rasio skor prioritas / harga satuan."
+) {
+
+  def totalBiayaSaranaRekomendasi: Double =
+    math.max(0.0, totalBiayaRekomendasi - cadanganRisikoIklim)
+}

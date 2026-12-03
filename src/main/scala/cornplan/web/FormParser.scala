@@ -2,9 +2,6 @@ package cornplan.web
 
 import java.net.URLDecoder
 
-/**
- * Helper Fungsional Murni untuk mem-parsing Form URL-Encoded dari Request HTTP
- */
 object FormParser {
 
   def parse(body: String): Map[String, String] = {

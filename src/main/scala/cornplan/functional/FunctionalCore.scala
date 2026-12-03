@@ -2,55 +2,16 @@ package cornplan.functional
 
 import cornplan.model.*
 import scala.annotation.tailrec
-
-/**
- * ============================================================================
- * MODUL LOGIKA BISNIS FUNGSIONAL MURNI (PURE FUNCTIONAL CORE)
- * 
- * Modul ini secara ketat memisahkan logika matematika dan bisnis pertanian dari
- * antarmuka (web) serta operasi I/O (database/HTTP), sesuai prinsip RTM:
- * "Struktur program harus dirancang dengan memisahkan logika fungsional
- * dari antarmuka dan operasi input/output."
- * 
- * PEMENUHAN SYARAT RTM PEMROGRAMAN FUNGSIONAL:
- * 1. Pure Function: >= 6 fungsi murni tanpa side effect.
- * 2. Immutability: Menggunakan case class immutable dan immutable List/Map.
- * 3. First-Class Function: Fungsi sebagai nilai yang disimpan dalam val.
- * 4. Lambda Expression: Penerapan ekspresi lambda pada transformasi koleksi.
- * 5. Higher-Order Function: HOF rancangan sendiri yang menerima fungsi sebagai parameter.
- * 6. Function Composition: Menggunakan .andThen untuk menggabungkan aturan inflasi & diskon.
- * 7. Function Chaining: Rangkaian >= 3 operasi fungsional berurutan.
- * 8. Operasi Koleksi Fungsional: map, filter, groupBy, foldLeft, sortBy, sum.
- * 9. Rekursi: Fungsi rekursif (tail-recursive) simulasi penyerapan modal multi-tahap.
- * ============================================================================
- */
 object FunctionalCore {
 
-  // ==========================================================================
-  // [KONSEP FP 1]: PURE FUNCTIONS (FUNGSI MURNI TANPA EFEK SAMPING)
-  // ==========================================================================
-
-  /**
-   * Pure Function 1: Menghitung subtotal dasar dari harga satuan dan kuantitas.
-   * Input: Double, Double -> Output: Double
-   */
   def calculateItemSubtotal(unitPrice: Double, quantity: Double): Double = {
     unitPrice * quantity
   }
 
-  /**
-   * Pure Function 2: Menghitung dana cadangan risiko iklim (default 15% sesuai proposal Bab 2.3 & 3.1.3).
-   * Input: Double, Double -> Output: Double
-   */
   def calculateClimateRiskBuffer(adjustedProductionCost: Double, bufferPct: Double = 15.0): Double = {
     adjustedProductionCost * (bufferPct / 100.0)
   }
 
-  /**
-   * Pure Function 3: Validasi kecukupan modal awal dan analisis arus kas (Cash Flow).
-   * Menghasilkan status kelayakan modal secara komprehensif.
-   * Input: Double, Double -> Output: CashFlowStatus (Immutable)
-   */
   def evaluateCashFlow(initialCapital: Double, totalRequiredCapital: Double): CashFlowStatus = {
     val diff = initialCapital - totalRequiredCapital
     val isSufficient = diff >= 0.0
@@ -71,11 +32,6 @@ object FunctionalCore {
     )
   }
 
-  /**
-   * Pure Function 4: Estimasi hasil panen (Yield Estimation) dan proyeksi omset penjualan jagung.
-   * Produktivitas standar jagung hibrida: ~6.5 Ton / Hektar (6.500 Kg / Ha).
-   * Input: Double, Double, Double -> Output: HarvestEstimate (Immutable)
-   */
   def estimateHarvestYield(
       landAreaHa: Double,
       sellingPricePerKg: Double,
@@ -100,11 +56,6 @@ object FunctionalCore {
     )
   }
 
-  /**
-   * Pure Function 5: Rekapitulasi subtotal pengeluaran per kategori secara fungsional.
-   * Mengelompokkan item berdasarkan kategori (Benih, Pupuk, Pestisida, Tenaga Kerja)
-   * Input: List[BudgetItem] -> Output: Map[String, Double]
-   */
   def calculateCategoryTotals(items: List[BudgetItem]): Map[String, Double] = {
     items
       .groupBy(_.category)
@@ -113,11 +64,6 @@ object FunctionalCore {
       .toMap
   }
 
-  /**
-   * Pure Function 6: Rekapitulasi total seluruh biaya produksi dan buffer risiko.
-   * Menggabungkan total biaya dasar, biaya penyesuaian pasar, dan cadangan risiko iklim 15%.
-   * Input: List[BudgetItem], Double -> Output: CostBreakdown (Immutable)
-   */
   def calculateCostBreakdown(items: List[BudgetItem], climateBufferPct: Double = 15.0): CostBreakdown = {
     val totalBase = items.map(_.baseSubtotal).sum
     val totalAdjusted = items.map(_.adjustedSubtotal).sum
@@ -134,46 +80,17 @@ object FunctionalCore {
     )
   }
 
-  // ==========================================================================
-  // [KONSEP FP 3, 5, 6]: FIRST-CLASS FUNCTION, HOF, & FUNCTION COMPOSITION
-  // ==========================================================================
-
-  /**
-   * [KONSEP FP 5]: HIGHER-ORDER FUNCTION (HOF RANCANGAN SENDIRI)
-   * Fungsi tingkat tinggi yang menerima fungsi transformasi `modifier: BudgetItem => BudgetItem`
-   * sebagai argumen dan menerapkannya pada seluruh item anggaran.
-   */
   def transformBudgetItems(items: List[BudgetItem])(modifier: BudgetItem => BudgetItem): List[BudgetItem] = {
     items.map(modifier)
   }
 
-  /**
-   * [KONSEP FP 5 (Tambahan)]: HOF untuk memfilter item berdasarkan kriteria predikat
-   * dan menghitung total akumulasi nilai numeriknya.
-   */
   def aggregateByPredicate(items: List[BudgetItem])(predicate: BudgetItem => Boolean)(extractor: BudgetItem => Double): Double = {
     items.filter(predicate).map(extractor).sum
   }
 
-  /**
-   * [KONSEP FP 6 & 3]: FUNCTION COMPOSITION (andThen) & FIRST-CLASS FUNCTION
-   * Menyesuaikan harga satuan produk dengan aturan inflasi pasar dan diskon khusus benih.
-   * 
-   * Sesuai Proposal Bab 3.1.2 & Bab 3.2.1:
-   * - Sarana produksi mengalami inflasi harga pasar (dynamic pricing).
-   * - Kategori 'Benih' mendapatkan diskon khusus berupa persentase.
-   * 
-   * Implementasi menggunakan:
-   * 1. First-Class Function: `applyInflation` dan `applySeedDiscount` didefinisikan sebagai nilai (val).
-   * 2. Function Composition: Menggabungkan `applyInflation.andThen(applySeedDiscount)`.
-   */
   def applyDynamicPricing(item: BudgetItem, inflationPct: Double, seedDiscountPct: Double): BudgetItem = {
-    // [KONSEP FP 3]: First-Class Functions
     val applyInflation: Double => Double = price => price * (1.0 + inflationPct / 100.0)
     val applySeedDiscount: Double => Double = price => price * (1.0 - seedDiscountPct / 100.0)
-
-    // [KONSEP FP 6]: Function Composition menggunakan .andThen
-    // Harga dasar dinaikkan oleh inflasi pasar, kemudian dipotong oleh diskon benih
     val composedSeedPricing: Double => Double = applyInflation.andThen(applySeedDiscount)
 
     val finalPrice = if (item.category.equalsIgnoreCase("Benih")) {
@@ -184,66 +101,27 @@ object FunctionalCore {
 
     val roundedPrice = math.round(math.max(0.0, finalPrice) * 100.0) / 100.0
 
-    // Mengembalikan instance BudgetItem baru (Immutable)
     item.copy(adjustedPrice = roundedPrice)
   }
 
-  /**
-   * Menerapkan dynamic pricing ke seluruh daftar item rencana tanam
-   * menggunakan HOF `transformBudgetItems`.
-   */
   def adjustAllItems(items: List[BudgetItem], inflationPct: Double, seedDiscountPct: Double): List[BudgetItem] = {
     transformBudgetItems(items)(item => applyDynamicPricing(item, inflationPct, seedDiscountPct))
   }
 
-  // ==========================================================================
-  // [KONSEP FP 4 & 7 & 8]: LAMBDA EXPRESSION, FUNCTION CHAINING & KOLEKSI
-  // ==========================================================================
-
-  /**
-   * [KONSEP FP 7]: FUNCTION CHAINING (Minimal 3 operasi berurutan)
-   * Contoh 1: Menghitung total pengeluaran untuk kategori tertentu.
-   * Rantai: filter(...) -> map(...) -> sum
-   */
   def getTotalByCategory(items: List[BudgetItem], targetCategory: String): Double = {
     items
-      .filter(_.category.equalsIgnoreCase(targetCategory))   // 1. Operasi filter
-      .map(_.adjustedSubtotal)                               // 2. Operasi map (Lambda _)
-      .sum                                                   // 3. Operasi reduksi sum
+      .filter(_.category.equalsIgnoreCase(targetCategory))   
+      .map(_.adjustedSubtotal)                               
+      .sum                                                   
   }
 
-  /**
-   * [KONSEP FP 7]: FUNCTION CHAINING Contoh 2:
-   * Memfilter item aktif, menerapkan format deskripsi, dan mengurutkan berdasarkan nama.
-   * Rantai: filter(...) -> map(...) -> sortBy(...)
-   */
   def getActiveSummaryList(items: List[BudgetItem]): List[String] = {
     items
-      .filter(item => item.quantity > 0.0)                                    // 1. filter
-      .map(item => s"${item.productName} [${item.category}] - ${item.quantity} ${item.unit} @ Rp ${formatCurrency(item.adjustedPrice)}") // 2. map
-      .sortBy(identity)                                                       // 3. sortBy
+      .filter(item => item.quantity > 0.0)                                    
+      .map(item => s"${item.productName} [${item.category}] - ${item.quantity} ${item.unit} @ Rp ${formatCurrency(item.adjustedPrice)}") 
+      .sortBy(identity)                                                       
   }
 
-  // ==========================================================================
-  // [KONSEP FP 9]: REKURSI (TAIL-RECURSIVE CASH FLOW STAGED SIMULATION)
-  // ==========================================================================
-
-  /**
-   * [KONSEP FP 9]: REKURSIF LOGIKA APLIKASI
-   * 
-   * Proposal Bab 1.1 & Bab 1.2:
-   * "Mencegah krisis arus kas akibat cuaca dan ketimpangan antara pengeluaran kas
-   * pada masa tanam dan penerimaan kas saat panen."
-   * 
-   * Fungsi ini secara rekursif mensimulasikan penyerapan kas petani melalui 4 tahapan tanam:
-   * Tahap 1: Pra-Tanam & Pengolahan Tanah (Tenaga Kerja Olah Tanah)
-   * Tahap 2: Pembibitan & Tanam (Benih Jagung + Pupuk Dasar)
-   * Tahap 3: Pemeliharaan (Pupuk Susulan + Pestisida Pembasmi Gulma/Hama)
-   * Tahap 4: Panen & Dana Cadangan Risiko Iklim (Tenaga Kerja Panen + Buffer Cuaca 15%)
-   * 
-   * Rekursi menghitung saldo kas yang tersisa di setiap akhir tahapan, serta
-   * mendeteksi secara presisi apakah terjadi defisit kas di tengah-tengah masa tanam!
-   */
   case class PhaseDefinition(phaseName: String, categoryNames: Set[String], extraBuffer: Double = 0.0)
 
   def simulateStagedCashFlow(
@@ -252,7 +130,6 @@ object FunctionalCore {
       climateRiskBuffer: Double
   ): List[CashFlowMilestone] = {
 
-    // Menghitung biaya per kelompok tahapan
     val tanahCost = items.filter(i => i.category.equalsIgnoreCase("Tenaga Kerja") && i.productName.toLowerCase.contains("olah")).map(_.adjustedSubtotal).sum
     val benihCost = items.filter(_.category.equalsIgnoreCase("Benih")).map(_.adjustedSubtotal).sum
     val pupukDanHamaCost = items.filter(i => i.category.equalsIgnoreCase("Pupuk") || i.category.equalsIgnoreCase("Pestisida")).map(_.adjustedSubtotal).sum
@@ -266,7 +143,6 @@ object FunctionalCore {
       ("Tahap 4: Pemanenan & Cadangan Risiko Iklim", "Upah tenaga kerja panen & alokasi buffer risiko iklim 15%", panenDanBufferCost)
     )
 
-    // Helper Tail-Recursive Function
     @tailrec
     def recursiveSchedule(
         currentBalance: Double,
@@ -276,11 +152,9 @@ object FunctionalCore {
     ): List[CashFlowMilestone] = {
       remainingPhases match {
         case Nil =>
-          // Kondisi Berhenti (Base Case): Seluruh tahap selesai, balikkan akumulator
           accumulated.reverse
 
         case (name, desc, cost) :: tail =>
-          // Langkah Rekursif: Kurangi saldo kas dengan biaya tahap ini
           val nextBalance = currentBalance - cost
           val milestone = CashFlowMilestone(
             phaseStep = step,
@@ -290,7 +164,6 @@ object FunctionalCore {
             remainingCash = nextBalance,
             isDeficit = nextBalance < 0.0
           )
-          // Panggilan rekursif dengan accumulator baru
           recursiveSchedule(nextBalance, tail, step + 1, milestone :: accumulated)
       }
     }
@@ -298,25 +171,16 @@ object FunctionalCore {
     recursiveSchedule(initialCapital, phases, 1, Nil)
   }
 
-  /**
-   * Menghasilkan Laporan Simulasi Lengkap (Full Simulation Report)
-   * yang menggabungkan seluruh komponen analisis fungsional.
-   */
   def runFullSimulation(plan: ProductionPlan): FullSimulationReport = {
-    // 1. Terapkan penyesuaian harga pasar & diskon benih
     val adjustedItems = adjustAllItems(plan.items, plan.inflationPct, plan.seedDiscountPct)
     val updatedPlan = plan.copy(items = adjustedItems)
 
-    // 2. Kalkulasi rekapitulasi biaya
     val breakdown = calculateCostBreakdown(adjustedItems)
 
-    // 3. Evaluasi kecukupan modal arus kas
     val cashFlow = evaluateCashFlow(plan.initialCapital, breakdown.totalRequiredCapital)
 
-    // 4. Estimasi hasil panen & omset
     val harvest = estimateHarvestYield(plan.landAreaHa, plan.sellingPricePerKg, breakdown.totalRequiredCapital)
 
-    // 5. Simulasi arus kas multi-tahap secara rekursif
     val milestones = simulateStagedCashFlow(plan.initialCapital, adjustedItems, breakdown.climateRiskBuffer)
 
     FullSimulationReport(
@@ -328,9 +192,366 @@ object FunctionalCore {
     )
   }
 
-  /**
-   * Helper murni untuk format angka ke Rupiah dengan pemisah ribuan
-   */
+  def skorPrioritasKategori(kategori: String): Int = {
+    Option(kategori).getOrElse("").trim match {
+      case "Benih"        => 10
+      case "Pupuk"        => 8
+      case "Tenaga Kerja" => 7
+      case "Pestisida"    => 5
+      case _              => 3
+    }
+  }
+
+  def hitungRasioEfisiensi(hargaSatuan: Double, skorPrioritas: Int): Double = {
+    if (hargaSatuan <= 0.0) Double.MaxValue
+    else skorPrioritas.toDouble / hargaSatuan
+  }
+
+  private def judulStrategiUntuk(strategi: StrategiOptimasi): String = strategi match {
+    case StrategiOptimasi.ProteksiLapangan  => "Proteksi Lapangan"
+    case StrategiOptimasi.EfisiensiEkonomis => "Efisiensi Ekonomis"
+    case StrategiOptimasi.SkalaProporsional => "Skala Proporsional"
+  }
+
+  private def deskripsiStrategiUntuk(strategi: StrategiOptimasi): String = strategi match {
+    case StrategiOptimasi.ProteksiLapangan =>
+      "Mengutamakan Benih dan Tenaga Kerja; Pupuk dan Pestisida pendukung dipangkas lebih dulu bila modal terbatas."
+    case StrategiOptimasi.EfisiensiEkonomis =>
+      "Menambah atau memangkas berdasarkan rasio skor prioritas / harga satuan, sehingga setiap rupiah memberi manfaat prioritas tertinggi."
+    case StrategiOptimasi.SkalaProporsional =>
+      "Menyesuaikan kuantitas seluruh sarana secara merata mengikuti rasio modal yang tersedia, tanpa memihak kategori tertentu."
+  }
+
+  def generateRecommendationOptions(
+      items: List[BudgetItem],
+      modalAwal: Double,
+      products: List[Product],
+      climateBufferPct: Double = 15.0
+  ): List[HasilOptimasiAnggaran] = {
+    val itemAktif = items.filter(_.quantity > 0.0)
+    val totalBiayaAwal = itemAktif.map(_.adjustedSubtotal).sum
+    val persenBuffer = math.max(0.0, climateBufferPct)
+    val faktorCadangan = 1.0 + persenBuffer / 100.0
+    val cadanganAwal = totalBiayaAwal * persenBuffer / 100.0
+    val totalKebutuhanAwal = totalBiayaAwal + cadanganAwal
+
+    val mode =
+      if (totalKebutuhanAwal > modalAwal) ModeOptimasi.PenyelamatAnggaran
+      else ModeOptimasi.OptimasiSurplus
+
+    val batasBelanjaSarana = math.max(0.0, modalAwal) / faktorCadangan
+    val stokKatalog = products.map(product => product.id -> product.stock).toMap
+    val faktorProporsional =
+      if (totalBiayaAwal <= 0.0) 1.0
+      else batasBelanjaSarana / totalBiayaAwal
+
+    StrategiOptimasi.values.toList.map { strategi =>
+      val rekomendasi = rekomendasiUntuk(
+        strategi = strategi,
+        mode = mode,
+        itemAktif = itemAktif,
+        batasBelanjaSarana = batasBelanjaSarana,
+        totalBiayaAwal = totalBiayaAwal,
+        faktorProporsional = faktorProporsional,
+        stokKatalog = stokKatalog
+      )
+
+      bangunHasilOptimasi(
+        strategi = strategi,
+        mode = mode,
+        rekomendasi = rekomendasi,
+        modalAwal = modalAwal,
+        persenBuffer = persenBuffer,
+        totalBiayaAwal = totalBiayaAwal,
+        cadanganAwal = cadanganAwal,
+        totalKebutuhanAwal = totalKebutuhanAwal
+      )
+    }
+  }
+
+  private def rekomendasiUntuk(
+      strategi: StrategiOptimasi,
+      mode: ModeOptimasi,
+      itemAktif: List[BudgetItem],
+      batasBelanjaSarana: Double,
+      totalBiayaAwal: Double,
+      faktorProporsional: Double,
+      stokKatalog: Map[Long, Double]
+  ): List[RekomendasiItem] = (strategi, mode) match {
+    case (StrategiOptimasi.EfisiensiEkonomis, ModeOptimasi.PenyelamatAnggaran) =>
+      selesaikanPenyelamatAnggaran(
+        urutkanEfisiensi(itemAktif),
+        sisaAnggaran = batasBelanjaSarana,
+        akumulasi = Nil
+      )
+
+    case (StrategiOptimasi.EfisiensiEkonomis, ModeOptimasi.OptimasiSurplus) =>
+      selesaikanOptimasiSurplus(
+        urutkanEfisiensi(itemAktif),
+        sisaAnggaran = math.max(0.0, batasBelanjaSarana - totalBiayaAwal),
+        stokKatalog = stokKatalog,
+        bolehDitambah = (_, skor) => skor >= 8,
+        akumulasi = Nil
+      )
+
+    case (StrategiOptimasi.ProteksiLapangan, ModeOptimasi.PenyelamatAnggaran) =>
+      selesaikanPenyelamatAnggaran(
+        urutkanProteksiLapangan(itemAktif),
+        sisaAnggaran = batasBelanjaSarana,
+        akumulasi = Nil
+      )
+
+    case (StrategiOptimasi.ProteksiLapangan, ModeOptimasi.OptimasiSurplus) =>
+      selesaikanOptimasiSurplus(
+        urutkanProteksiLapangan(itemAktif),
+        sisaAnggaran = math.max(0.0, batasBelanjaSarana - totalBiayaAwal),
+        stokKatalog = stokKatalog,
+        bolehDitambah = (item, _) => dilindungiStrategiProteksi(item.category),
+        akumulasi = Nil
+      )
+
+    case (StrategiOptimasi.SkalaProporsional, _) =>
+      selesaikanSkalaProporsional(
+        itemAktif,
+        mode = mode,
+        faktorProporsional = faktorProporsional,
+        stokKatalog = stokKatalog,
+        akumulasi = Nil
+      )
+  }
+
+  private def urutkanEfisiensi(items: List[BudgetItem]): List[(BudgetItem, Int)] = {
+    items
+      .map(item => (item, skorPrioritasKategori(item.category)))
+      .sortBy { case (item, skor) => -hitungRasioEfisiensi(item.adjustedPrice, skor) }
+  }
+
+  private def dilindungiStrategiProteksi(kategori: String): Boolean = {
+    Option(kategori).getOrElse("").trim match {
+      case "Benih" | "Tenaga Kerja" => true
+      case _                        => false
+    }
+  }
+
+  private def peringkatProteksiLapangan(kategori: String): Int = {
+    Option(kategori).getOrElse("").trim match {
+      case "Benih"        => 4
+      case "Tenaga Kerja" => 3
+      case "Pupuk"        => 2
+      case "Pestisida"    => 1
+      case _              => 1
+    }
+  }
+
+  private def urutkanProteksiLapangan(items: List[BudgetItem]): List[(BudgetItem, Int)] = {
+    items
+      .map(item => (item, skorPrioritasKategori(item.category)))
+      .sortBy { case (item, skor) =>
+        (-peringkatProteksiLapangan(item.category), -hitungRasioEfisiensi(item.adjustedPrice, skor))
+      }
+  }
+
+  private def bangunHasilOptimasi(
+      strategi: StrategiOptimasi,
+      mode: ModeOptimasi,
+      rekomendasi: List[RekomendasiItem],
+      modalAwal: Double,
+      persenBuffer: Double,
+      totalBiayaAwal: Double,
+      cadanganAwal: Double,
+      totalKebutuhanAwal: Double
+  ): HasilOptimasiAnggaran = {
+    val totalSaranaRekomendasi =
+      bulatkanDuaDesimalKeBawah(rekomendasi.map(_.subtotalRekomendasi).sum)
+    val cadanganRisikoIklim =
+      bulatkanDuaDesimalKeBawah(totalSaranaRekomendasi * persenBuffer / 100.0)
+    val totalMentah = bulatkanDuaDesimalKeBawah(totalSaranaRekomendasi + cadanganRisikoIklim)
+
+    val totalRekomendasi =
+      if (totalMentah > modalAwal) bulatkanDuaDesimalKeBawah(math.max(0.0, modalAwal))
+      else totalMentah
+
+    val sisaKas = bulatkanDuaDesimal(math.max(0.0, modalAwal - totalRekomendasi))
+    val judul = judulStrategiUntuk(strategi)
+    val labelPersenBuffer = f"$persenBuffer%.1f"
+
+    val catatan = mode match {
+      case ModeOptimasi.PenyelamatAnggaran =>
+        val jumlahDisesuaikan = rekomendasi.count(r => r.jumlahRekomendasi < r.jumlahAwal)
+        s"Strategi $judul: total kebutuhan awal (sarana Rp ${formatCurrency(totalBiayaAwal)} + cadangan risiko iklim $labelPersenBuffer% Rp ${formatCurrency(cadanganAwal)}) sebesar Rp ${formatCurrency(totalKebutuhanAwal)} melebihi modal awal Rp ${formatCurrency(modalAwal)}. Sebanyak $jumlahDisesuaikan jenis sarana disesuaikan. Total kebutuhan setelah optimasi Rp ${formatCurrency(totalRekomendasi)} (sarana Rp ${formatCurrency(totalSaranaRekomendasi)} + cadangan Rp ${formatCurrency(cadanganRisikoIklim)}), tetap di dalam modal. Sisa kas: Rp ${formatCurrency(sisaKas)}."
+
+      case ModeOptimasi.OptimasiSurplus =>
+        val jumlahDitambah = rekomendasi.count(r => r.jumlahRekomendasi > r.jumlahAwal)
+        s"Strategi $judul: total kebutuhan awal (sarana Rp ${formatCurrency(totalBiayaAwal)} + cadangan risiko iklim $labelPersenBuffer% Rp ${formatCurrency(cadanganAwal)}) sebesar Rp ${formatCurrency(totalKebutuhanAwal)} masih di dalam modal awal Rp ${formatCurrency(modalAwal)}. Seluruh kebutuhan awal dipertahankan 100%, lalu $jumlahDitambah jenis sarana ditambah sesuai karakter strategi. Total kebutuhan setelah optimasi Rp ${formatCurrency(totalRekomendasi)} (sarana Rp ${formatCurrency(totalSaranaRekomendasi)} + cadangan Rp ${formatCurrency(cadanganRisikoIklim)}). Sisa kas akhir: Rp ${formatCurrency(sisaKas)}."
+    }
+
+    HasilOptimasiAnggaran(
+      mode = mode,
+      items = rekomendasi,
+      totalBiayaRekomendasi = totalRekomendasi,
+      sisaKas = sisaKas,
+      catatanEfisiensi = catatan,
+      cadanganRisikoIklim = cadanganRisikoIklim,
+      strategi = strategi,
+      judulStrategi = judul,
+      deskripsiStrategi = deskripsiStrategiUntuk(strategi)
+    )
+  }
+
+  def optimizeBudgetAllocation(
+      items: List[BudgetItem],
+      modalAwal: Double,
+      products: List[Product],
+      climateBufferPct: Double = 15.0
+  ): HasilOptimasiAnggaran = {
+    val options = generateRecommendationOptions(items, modalAwal, products, climateBufferPct)
+    options.find(_.strategi == StrategiOptimasi.EfisiensiEkonomis).getOrElse(options.head)
+  }
+
+  def optimizeBudget(
+      items: List[BudgetItem],
+      modalAwal: Double,
+      products: List[Product]
+  ): HasilOptimasiAnggaran = {
+    optimizeBudgetAllocation(items, modalAwal, products)
+  }
+
+  @tailrec
+  private def selesaikanPenyelamatAnggaran(
+      sisaItem: List[(BudgetItem, Int)],
+      sisaAnggaran: Double,
+      akumulasi: List[RekomendasiItem]
+  ): List[RekomendasiItem] = {
+    sisaItem match {
+      case Nil =>
+        akumulasi.reverse
+
+      case (item, skor) :: tail =>
+        val harga = math.max(0.0, item.adjustedPrice)
+        val jumlahAwal = math.max(0, math.floor(item.quantity).toInt)
+        val biayaPenuh = harga * jumlahAwal
+
+        if (harga <= 0.0 || biayaPenuh <= sisaAnggaran) {
+          selesaikanPenyelamatAnggaran(
+            tail,
+            sisaAnggaran = math.max(0.0, sisaAnggaran - biayaPenuh),
+            akumulasi = buatRekomendasi(item, jumlahAwal, skor) :: akumulasi
+          )
+        } else {
+          val kuantitasBulat = math.floor(sisaAnggaran / harga).toInt
+          val kuantitasAman = math.max(0, math.min(jumlahAwal, kuantitasBulat))
+
+          selesaikanPenyelamatAnggaran(
+            tail,
+            sisaAnggaran = 0.0,
+            akumulasi = buatRekomendasi(item, kuantitasAman, skor) :: akumulasi
+          )
+        }
+    }
+  }
+
+  @tailrec
+  private def selesaikanOptimasiSurplus(
+      sisaItem: List[(BudgetItem, Int)],
+      sisaAnggaran: Double,
+      stokKatalog: Map[Long, Double],
+      bolehDitambah: (BudgetItem, Int) => Boolean,
+      akumulasi: List[RekomendasiItem]
+  ): List[RekomendasiItem] = {
+    sisaItem match {
+      case Nil =>
+        akumulasi.reverse
+
+      case (item, skor) :: tail =>
+        val harga = math.max(0.0, item.adjustedPrice)
+        val jumlahAwal = math.max(0, math.floor(item.quantity).toInt)
+        val stokTersedia = math.floor(math.max(0.0, stokKatalog.getOrElse(item.productId, item.quantity.toDouble))).toInt
+        val kapasitasStok = math.max(0, stokTersedia - jumlahAwal)
+
+        val tambahanMentah =
+          if (bolehDitambah(item, skor)) {
+            if (harga <= 0.0) kapasitasStok.toDouble
+            else math.min(kapasitasStok.toDouble, sisaAnggaran / harga)
+          } else 0.0
+
+        val tambahan = math.max(0, math.floor(tambahanMentah).toInt)
+        val jumlahBaru = jumlahAwal + tambahan
+        val biayaTambahan = harga * tambahan
+
+        selesaikanOptimasiSurplus(
+          tail,
+          sisaAnggaran = math.max(0.0, sisaAnggaran - biayaTambahan),
+          stokKatalog = stokKatalog,
+          bolehDitambah = bolehDitambah,
+          akumulasi = buatRekomendasi(item, jumlahBaru, skor) :: akumulasi
+        )
+    }
+  }
+
+  @tailrec
+  private def selesaikanSkalaProporsional(
+      sisaItem: List[BudgetItem],
+      mode: ModeOptimasi,
+      faktorProporsional: Double,
+      stokKatalog: Map[Long, Double],
+      akumulasi: List[RekomendasiItem]
+  ): List[RekomendasiItem] = {
+    sisaItem match {
+      case Nil =>
+        akumulasi.reverse
+
+      case item :: tail =>
+        val skor = skorPrioritasKategori(item.category)
+        val jumlahAwal = math.max(0, math.floor(item.quantity).toInt)
+        val targetMentah = math.floor(jumlahAwal.toDouble * math.max(0.0, faktorProporsional)).toInt
+        val stokTersedia =
+          math.floor(math.max(0.0, stokKatalog.getOrElse(item.productId, jumlahAwal.toDouble))).toInt
+
+        val jumlahBaru = mode match {
+          case ModeOptimasi.PenyelamatAnggaran =>
+            math.max(0, math.min(jumlahAwal, targetMentah))
+          case ModeOptimasi.OptimasiSurplus =>
+            val batasAtas = math.max(jumlahAwal, stokTersedia)
+            math.max(jumlahAwal, math.min(batasAtas, targetMentah))
+        }
+
+        selesaikanSkalaProporsional(
+          tail,
+          mode = mode,
+          faktorProporsional = faktorProporsional,
+          stokKatalog = stokKatalog,
+          akumulasi = buatRekomendasi(item, jumlahBaru, skor) :: akumulasi
+        )
+    }
+  }
+
+  private def buatRekomendasi(item: BudgetItem, jumlahRekomendasi: Int, skor: Int): RekomendasiItem = {
+    val hargaDasar = math.max(0.0, item.adjustedPrice)
+    val harga = bulatkanDuaDesimal(hargaDasar)
+    val jumlahAwal = math.max(0, math.floor(item.quantity).toInt)
+    val jumlah = math.max(0, jumlahRekomendasi)
+
+    RekomendasiItem(
+      nama = item.productName,
+      kategori = item.category,
+      hargaSatuan = harga,
+      jumlahAwal = jumlahAwal,
+      jumlahRekomendasi = jumlah,
+      subtotalRekomendasi = bulatkanDuaDesimalKeBawah(hargaDasar * jumlah),
+      skorPrioritas = skor,
+      productId = item.productId
+    )
+  }
+
+  private def bulatkanDuaDesimal(nilai: Double): Double = {
+    math.round(nilai * 100.0) / 100.0
+  }
+
+  private def bulatkanDuaDesimalKeBawah(nilai: Double): Double = {
+    math.floor(nilai * 100.0) / 100.0
+  }
+
+
   def formatCurrency(amount: Double): String = {
     val rounded = math.round(amount)
     java.text.NumberFormat.getIntegerInstance(new java.util.Locale("id", "ID")).format(rounded)

@@ -1,32 +1,20 @@
 package cornplan.db
 
 import cornplan.model.*
+import cornplan.security.PasswordHasher
 import java.sql.{Connection, DriverManager, PreparedStatement, ResultSet}
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import scala.util.Using
 
-/**
- * ============================================================================
- * MODUL DATABASE PERSISTENCE (SQLite via JDBC)
- * 
- * Memenuhi Syarat:
- * 1. "Sambungkan ke database, sehingga penyimpanannya adalah menggunakan database,
- *    bukan penyimpanan/memori lokal."
- * 2. Operasi CRUD untuk sarana produksi / produk pertanian yang dapat dibeli.
- * 3. Penyimpanan data akun immutable (Account) dan rencana produksi (ProductionPlan).
- * ============================================================================
- */
 object Database {
 
   private val DbUrl = "jdbc:sqlite:cornplan.db"
 
-  // Pastikan driver SQLite terdaftar
   Class.forName("org.sqlite.JDBC")
 
   private def getConnection: Connection = DriverManager.getConnection(DbUrl)
 
-  /**
-   * Inisialisasi struktur tabel database dan data awal (seeding)
-   */
   def init(): Unit = {
     Using.resource(getConnection) { conn =>
       val stmt = conn.createStatement()
@@ -80,11 +68,42 @@ object Database {
         """
       )
 
+      // 4. Tabel Akun Pengguna (Login)
+      stmt.execute(
+        """
+        CREATE TABLE IF NOT EXISTS accounts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          password_hash TEXT NOT NULL,
+          full_name TEXT NOT NULL,
+          role TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        """
+      )
+
+      // 5. Tabel Sesi Login (Token Cookie)
+      stmt.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id INTEGER NOT NULL,
+          token_hash TEXT NOT NULL UNIQUE,
+          created_at INTEGER NOT NULL,
+          expires_at INTEGER NOT NULL,
+          FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+        );
+        """
+      )
+
       stmt.close()
     }
 
     // Seeding data awal jika tabel produk kosong
     seedDefaultData()
+
+    // Akun admin bawaan agar halaman login dapat langsung digunakan
+    seedDefaultAccount()
   }
 
   private def seedDefaultData(): Unit = {
@@ -95,16 +114,79 @@ object Database {
         ("Benih Jagung Hibrida BISI 18", "Benih", "Kg", 115000.0, 250.0, ""),
         ("Benih Jagung Pioneer P35", "Benih", "Kg", 125000.0, 180.0, ""),
         ("Benih Jagung NK 212", "Benih", "Kg", 105000.0, 200.0, ""),
-        ("Pupuk Urea Prill Petrokimia", "Pupuk", "Zak (50Kg)", 320000.0, 120.0, ""),
-        ("Pupuk NPK Phonska Plus 15-15-15", "Pupuk", "Zak (50Kg)", 450000.0, 100.0, ""),
-        ("Pupuk Organik Granul Kompos", "Pupuk", "Karung (40Kg)", 45000.0, 300.0, ""),
+        (
+          "Pupuk Urea Prill Petrokimia",
+          "Pupuk",
+          "Zak (50Kg)",
+          320000.0,
+          120.0,
+          ""
+        ),
+        (
+          "Pupuk NPK Phonska Plus 15-15-15",
+          "Pupuk",
+          "Zak (50Kg)",
+          450000.0,
+          100.0,
+          ""
+        ),
+        (
+          "Pupuk Organik Granul Kompos",
+          "Pupuk",
+          "Karung (40Kg)",
+          45000.0,
+          300.0,
+          ""
+        ),
         ("Herbisida Gramoxone 276 SL", "Pestisida", "Liter", 98000.0, 80.0, ""),
-        ("Insektisida Prevathon 50 SC", "Pestisida", "Botol (250ml)", 145000.0, 60.0, ""),
-        ("Fungisida Amistartop 325 SC", "Pestisida", "Botol (250ml)", 170000.0, 50.0, ""),
-        ("Upah Olah Tanah & Bajak Traktor", "Tenaga Kerja", "Ha", 1200000.0, 100.0, ""),
-        ("Upah Tanam & Pemupukan Dasar", "Tenaga Kerja", "HOK", 90000.0, 500.0, ""),
-        ("Upah Pemeliharaan & Semprot", "Tenaga Kerja", "HOK", 85000.0, 500.0, ""),
-        ("Upah Panen & Angkut Tongkol", "Tenaga Kerja", "Ha", 1500000.0, 100.0, "")
+        (
+          "Insektisida Prevathon 50 SC",
+          "Pestisida",
+          "Botol (250ml)",
+          145000.0,
+          60.0,
+          ""
+        ),
+        (
+          "Fungisida Amistartop 325 SC",
+          "Pestisida",
+          "Botol (250ml)",
+          170000.0,
+          50.0,
+          ""
+        ),
+        (
+          "Upah Olah Tanah & Bajak Traktor",
+          "Tenaga Kerja",
+          "Ha",
+          1200000.0,
+          100.0,
+          ""
+        ),
+        (
+          "Upah Tanam & Pemupukan Dasar",
+          "Tenaga Kerja",
+          "HOK",
+          90000.0,
+          500.0,
+          ""
+        ),
+        (
+          "Upah Pemeliharaan & Semprot",
+          "Tenaga Kerja",
+          "HOK",
+          85000.0,
+          500.0,
+          ""
+        ),
+        (
+          "Upah Panen & Angkut Tongkol",
+          "Tenaga Kerja",
+          "Ha",
+          1500000.0,
+          100.0,
+          ""
+        )
       )
       defaultProducts.foreach { case (name, cat, unit, price, stock, desc) =>
         createProduct(name, cat, unit, price, stock, desc)
@@ -112,17 +194,21 @@ object Database {
     }
   }
 
-  // ==========================================================================
-  // OPERASI CRUD PRODUK / SARANA PRODUKSI PERTANIAN JAGUNG
-  // ==========================================================================
-
-  /**
-   * CREATE: Tambah Produk Baru ke Database
-   */
-  def createProduct(name: String, category: String, unit: String, basePrice: Double, stock: Double, description: String): Long = {
+  /** CREATE: Tambah Produk Baru ke Database
+    */
+  def createProduct(
+      name: String,
+      category: String,
+      unit: String,
+      basePrice: Double,
+      stock: Double,
+      description: String
+  ): Long = {
     Using.resource(getConnection) { conn =>
-      val sql = "INSERT INTO products (name, category, unit, base_price, stock, description) VALUES (?, ?, ?, ?, ?, ?)"
-      val ps = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)
+      val sql =
+        "INSERT INTO products (name, category, unit, base_price, stock, description) VALUES (?, ?, ?, ?, ?, ?)"
+      val ps =
+        conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)
       ps.setString(1, name.trim)
       ps.setString(2, category.trim)
       ps.setString(3, unit.trim)
@@ -138,13 +224,14 @@ object Database {
     }
   }
 
-  /**
-   * READ: Ambil Semua Produk dari Database
-   */
+  /** READ: Ambil Semua Produk dari Database
+    */
   def getAllProducts(): List[Product] = {
     Using.resource(getConnection) { conn =>
       val stmt = conn.createStatement()
-      val rs = stmt.executeQuery("SELECT id, name, category, unit, base_price, stock, description FROM products ORDER BY category ASC, name ASC")
+      val rs = stmt.executeQuery(
+        "SELECT id, name, category, unit, base_price, stock, description FROM products ORDER BY category ASC, name ASC"
+      )
       val buffer = collection.mutable.ListBuffer[Product]()
       while (rs.next()) {
         buffer += Product(
@@ -163,24 +250,27 @@ object Database {
     }
   }
 
-  /**
-   * READ: Ambil Produk berdasarkan ID
-   */
+  /** READ: Ambil Produk berdasarkan ID
+    */
   def getProductById(id: Long): Option[Product] = {
     Using.resource(getConnection) { conn =>
-      val ps = conn.prepareStatement("SELECT id, name, category, unit, base_price, stock, description FROM products WHERE id = ?")
+      val ps = conn.prepareStatement(
+        "SELECT id, name, category, unit, base_price, stock, description FROM products WHERE id = ?"
+      )
       ps.setLong(1, id)
       val rs = ps.executeQuery()
       val result = if (rs.next()) {
-        Some(Product(
-          id = rs.getLong("id"),
-          name = rs.getString("name"),
-          category = rs.getString("category"),
-          unit = rs.getString("unit"),
-          basePrice = rs.getDouble("base_price"),
-          stock = rs.getDouble("stock"),
-          description = rs.getString("description")
-        ))
+        Some(
+          Product(
+            id = rs.getLong("id"),
+            name = rs.getString("name"),
+            category = rs.getString("category"),
+            unit = rs.getString("unit"),
+            basePrice = rs.getDouble("base_price"),
+            stock = rs.getDouble("stock"),
+            description = rs.getString("description")
+          )
+        )
       } else None
       rs.close()
       ps.close()
@@ -188,12 +278,20 @@ object Database {
     }
   }
 
-  /**
-   * UPDATE: Perbarui Data Produk yang Sudah Ada
-   */
-  def updateProduct(id: Long, name: String, category: String, unit: String, basePrice: Double, stock: Double, description: String): Boolean = {
+  /** UPDATE: Perbarui Data Produk yang Sudah Ada
+    */
+  def updateProduct(
+      id: Long,
+      name: String,
+      category: String,
+      unit: String,
+      basePrice: Double,
+      stock: Double,
+      description: String
+  ): Boolean = {
     Using.resource(getConnection) { conn =>
-      val sql = "UPDATE products SET name = ?, category = ?, unit = ?, base_price = ?, stock = ?, description = ? WHERE id = ?"
+      val sql =
+        "UPDATE products SET name = ?, category = ?, unit = ?, base_price = ?, stock = ?, description = ? WHERE id = ?"
       val ps = conn.prepareStatement(sql)
       ps.setString(1, name.trim)
       ps.setString(2, category.trim)
@@ -208,9 +306,8 @@ object Database {
     }
   }
 
-  /**
-   * DELETE: Hapus Produk dari Database
-   */
+  /** DELETE: Hapus Produk dari Database
+    */
   def deleteProduct(id: Long): Boolean = {
     Using.resource(getConnection) { conn =>
       val ps = conn.prepareStatement("DELETE FROM products WHERE id = ?")
@@ -221,10 +318,6 @@ object Database {
     }
   }
 
-  // ==========================================================================
-  // OPERASI RENCANA PRODUKSI (PRODUCTION PLANS)
-  // ==========================================================================
-
   def savePlan(plan: ProductionPlan): Long = {
     Using.resource(getConnection) { conn =>
       conn.setAutoCommit(false)
@@ -233,7 +326,10 @@ object Database {
           INSERT INTO production_plans (plan_name, land_area_ha, initial_capital, inflation_pct, seed_discount_pct, selling_price_per_kg, created_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)
         """
-        val psPlan = conn.prepareStatement(planSql, java.sql.Statement.RETURN_GENERATED_KEYS)
+        val psPlan = conn.prepareStatement(
+          planSql,
+          java.sql.Statement.RETURN_GENERATED_KEYS
+        )
         psPlan.setString(1, plan.planName)
         psPlan.setDouble(2, plan.landAreaHa)
         psPlan.setDouble(3, plan.initialCapital)
@@ -244,7 +340,9 @@ object Database {
         psPlan.executeUpdate()
 
         val rs = psPlan.getGeneratedKeys
-        val planId = if (rs.next()) rs.getLong(1) else throw new RuntimeException("Gagal memperoleh ID rencana")
+        val planId =
+          if (rs.next()) rs.getLong(1)
+          else throw new RuntimeException("Gagal memperoleh ID rencana")
         rs.close()
         psPlan.close()
 
@@ -280,7 +378,9 @@ object Database {
   def getAllPlans(): List[ProductionPlan] = {
     Using.resource(getConnection) { conn =>
       val stmt = conn.createStatement()
-      val rs = stmt.executeQuery("SELECT id, plan_name, land_area_ha, initial_capital, inflation_pct, seed_discount_pct, selling_price_per_kg, created_at FROM production_plans ORDER BY id DESC")
+      val rs = stmt.executeQuery(
+        "SELECT id, plan_name, land_area_ha, initial_capital, inflation_pct, seed_discount_pct, selling_price_per_kg, created_at FROM production_plans ORDER BY id DESC"
+      )
       val buffer = collection.mutable.ListBuffer[ProductionPlan]()
       while (rs.next()) {
         val planId = rs.getLong("id")
@@ -304,7 +404,9 @@ object Database {
 
   def getPlanById(id: Long): Option[ProductionPlan] = {
     Using.resource(getConnection) { conn =>
-      val ps = conn.prepareStatement("SELECT id, plan_name, land_area_ha, initial_capital, inflation_pct, seed_discount_pct, selling_price_per_kg, created_at FROM production_plans WHERE id = ?")
+      val ps = conn.prepareStatement(
+        "SELECT id, plan_name, land_area_ha, initial_capital, inflation_pct, seed_discount_pct, selling_price_per_kg, created_at FROM production_plans WHERE id = ?"
+      )
       ps.setLong(1, id)
       val rs = ps.executeQuery()
       if (rs.next()) {
@@ -320,7 +422,9 @@ object Database {
         ps.close()
 
         // Ambil item
-        val psItem = conn.prepareStatement("SELECT product_id, product_name, category, unit, unit_price, quantity, adjusted_price FROM plan_items WHERE plan_id = ? ORDER BY id ASC")
+        val psItem = conn.prepareStatement(
+          "SELECT product_id, product_name, category, unit, unit_price, quantity, adjusted_price FROM plan_items WHERE plan_id = ? ORDER BY id ASC"
+        )
         psItem.setLong(1, planId)
         val rsItem = psItem.executeQuery()
         val itemBuffer = collection.mutable.ListBuffer[BudgetItem]()
@@ -338,17 +442,19 @@ object Database {
         rsItem.close()
         psItem.close()
 
-        Some(ProductionPlan(
-          id = planId,
-          planName = planName,
-          landAreaHa = landAreaHa,
-          initialCapital = initialCapital,
-          inflationPct = inflationPct,
-          seedDiscountPct = seedDiscountPct,
-          sellingPricePerKg = sellingPricePerKg,
-          createdAt = createdAt,
-          items = itemBuffer.toList
-        ))
+        Some(
+          ProductionPlan(
+            id = planId,
+            planName = planName,
+            landAreaHa = landAreaHa,
+            initialCapital = initialCapital,
+            inflationPct = inflationPct,
+            seedDiscountPct = seedDiscountPct,
+            sellingPricePerKg = sellingPricePerKg,
+            createdAt = createdAt,
+            items = itemBuffer.toList
+          )
+        )
       } else {
         rs.close()
         ps.close()
@@ -359,16 +465,206 @@ object Database {
 
   def deletePlan(id: Long): Boolean = {
     Using.resource(getConnection) { conn =>
-      val ps1 = conn.prepareStatement("DELETE FROM plan_items WHERE plan_id = ?")
+      val ps1 =
+        conn.prepareStatement("DELETE FROM plan_items WHERE plan_id = ?")
       ps1.setLong(1, id)
       ps1.executeUpdate()
       ps1.close()
 
-      val ps2 = conn.prepareStatement("DELETE FROM production_plans WHERE id = ?")
+      val ps2 =
+        conn.prepareStatement("DELETE FROM production_plans WHERE id = ?")
       ps2.setLong(1, id)
       val rows = ps2.executeUpdate()
       ps2.close()
       rows > 0
+    }
+  }
+
+  private val AccountDateFormat =
+    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+  private def seedDefaultAccount(): Unit = {
+    if (countAccounts() == 0L) {
+      createAccount(
+        username = "admin",
+        password = "admin123",
+        fullName = "Admin",
+        role = "Admin"
+      )
+    }
+  }
+
+  def countAccounts(): Long = {
+    Using.resource(getConnection) { conn =>
+      val stmt = conn.createStatement()
+      val rs = stmt.executeQuery("SELECT COUNT(*) FROM accounts")
+      val count = if (rs.next()) rs.getLong(1) else 0L
+      rs.close()
+      stmt.close()
+      count
+    }
+  }
+
+  /** CREATE: Mendaftarkan akun baru dengan password yang langsung di-hash.
+    */
+  def createAccount(
+      username: String,
+      password: String,
+      fullName: String,
+      role: String = "Petani"
+  ): Long = {
+    val passwordHash = PasswordHasher.hashPassword(password)
+    val createdAt = LocalDateTime.now().format(AccountDateFormat)
+
+    Using.resource(getConnection) { conn =>
+      val sql = """
+        INSERT INTO accounts (username, password_hash, full_name, role, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      """
+      val ps =
+        conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)
+      ps.setString(1, username.trim)
+      ps.setString(2, passwordHash)
+      ps.setString(3, fullName.trim)
+      ps.setString(4, role.trim)
+      ps.setString(5, createdAt)
+      ps.executeUpdate()
+      val rs = ps.getGeneratedKeys
+      val id = if (rs.next()) rs.getLong(1) else -1L
+      rs.close()
+      ps.close()
+      id
+    }
+  }
+
+  /** READ: Mencari akun berdasarkan username (case-insensitive).
+    */
+  def getAccountByUsername(username: String): Option[Account] = {
+    findAccountWithHash(username).map(_._1)
+  }
+
+  /** Memvalidasi kredensial login. Mengembalikan akun jika password cocok.
+    */
+  def authenticate(username: String, password: String): Option[Account] = {
+    if (
+      username == null || username.trim.isEmpty || password == null || password.isEmpty
+    ) None
+    else {
+      findAccountWithHash(username.trim)
+        .filter { case (_, storedHash) =>
+          PasswordHasher.verifyPassword(password, storedHash)
+        }
+        .map(_._1)
+    }
+  }
+
+  private def findAccountWithHash(
+      username: String
+  ): Option[(Account, String)] = {
+    Using.resource(getConnection) { conn =>
+      val sql = """
+        SELECT id, username, password_hash, full_name, role, created_at
+        FROM accounts
+        WHERE username = ? COLLATE NOCASE
+      """
+      val ps = conn.prepareStatement(sql)
+      ps.setString(1, username.trim)
+      val rs = ps.executeQuery()
+      val result = if (rs.next()) {
+        Some(
+          (
+            Account(
+              id = rs.getLong("id"),
+              username = rs.getString("username"),
+              fullName = rs.getString("full_name"),
+              role = rs.getString("role"),
+              createdAt = rs.getString("created_at")
+            ),
+            rs.getString("password_hash")
+          )
+        )
+      } else None
+      rs.close()
+      ps.close()
+      result
+    }
+  }
+
+  /** Menyimpan sesi login baru. Token yang masuk ke method ini sudah berupa
+    * hash.
+    */
+  def createSession(
+      accountId: Long,
+      tokenHash: String,
+      ttlMillis: Long
+  ): Unit = {
+    val now = System.currentTimeMillis()
+    val expiresAt = now + ttlMillis
+
+    Using.resource(getConnection) { conn =>
+      // Bersihkan sesi kedaluwarsa agar tabel tidak membengkak
+      val cleanup =
+        conn.prepareStatement("DELETE FROM sessions WHERE expires_at <= ?")
+      cleanup.setLong(1, now)
+      cleanup.executeUpdate()
+      cleanup.close()
+
+      val sql =
+        "INSERT INTO sessions (account_id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?)"
+      val ps = conn.prepareStatement(sql)
+      ps.setLong(1, accountId)
+      ps.setString(2, tokenHash)
+      ps.setLong(3, now)
+      ps.setLong(4, expiresAt)
+      ps.executeUpdate()
+      ps.close()
+    }
+  }
+
+  /** Mengambil akun pemilik sesi yang masih berlaku berdasarkan hash token
+    * cookie.
+    */
+  def getAccountBySessionToken(tokenHash: String): Option[Account] = {
+    if (tokenHash == null || tokenHash.isEmpty) None
+    else {
+      Using.resource(getConnection) { conn =>
+        val sql = """
+          SELECT a.id, a.username, a.full_name, a.role, a.created_at
+          FROM sessions s
+          JOIN accounts a ON a.id = s.account_id
+          WHERE s.token_hash = ? AND s.expires_at > ?
+        """
+        val ps = conn.prepareStatement(sql)
+        ps.setString(1, tokenHash)
+        ps.setLong(2, System.currentTimeMillis())
+        val rs = ps.executeQuery()
+        val result = if (rs.next()) {
+          Some(
+            Account(
+              id = rs.getLong("id"),
+              username = rs.getString("username"),
+              fullName = rs.getString("full_name"),
+              role = rs.getString("role"),
+              createdAt = rs.getString("created_at")
+            )
+          )
+        } else None
+        rs.close()
+        ps.close()
+        result
+      }
+    }
+  }
+
+  /** Menghapus sesi (logout) berdasarkan hash token cookie.
+    */
+  def deleteSession(tokenHash: String): Unit = {
+    Using.resource(getConnection) { conn =>
+      val ps =
+        conn.prepareStatement("DELETE FROM sessions WHERE token_hash = ?")
+      ps.setString(1, tokenHash)
+      ps.executeUpdate()
+      ps.close()
     }
   }
 }

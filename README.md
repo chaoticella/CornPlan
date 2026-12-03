@@ -24,6 +24,12 @@ Website aplikasi berbasis **Scala 3** dengan backend web framework **Cask** dan 
    * Menghitung estimasi ton jagung pipil yang dihasilkan (rata-rata 6.5 Ton / Ha), proyeksi omset pendapatan kotor, laba bersih, serta ROI (Return on Investment).
 6. **Simulasi Arus Kas Multi-Tahap Berbasis Rekursi Fungsional**:
    * Menelusuri penyerapan modal kas per tahapan tanam (Olah Tanah ➔ Tanam/Bibit ➔ Pemupukan & Hama ➔ Panen & Risiko Iklim) secara rekursif (*tail-recursive*) untuk memastikan kas tidak minus di tengah jalan.
+7. **Login, Sesi, & Proteksi Halaman**:
+   * Halaman login khusus dengan tampilan responsif dan validasi kredensial.
+   * Password disimpan sebagai hash **PBKDF2-HMAC-SHA256 + salt** (tidak pernah disimpan dalam bentuk teks biasa).
+   * Sesi login menggunakan cookie `HttpOnly` + `SameSite=Lax` dan token acak yang disimpan sebagai hash di tabel `sessions`.
+   * Seluruh halaman perencanaan, riwayat, katalog produk, dan API produk hanya dapat diakses setelah login.
+   * Tombol **Keluar** tersedia pada menu akun di navbar.
 
 ---
 
@@ -43,11 +49,13 @@ CornPlan/
 │   │           ├── functional/
 │   │           │   └── FunctionalCore.scala  # Pure Functional Core (9 Konsep FP RTM)
 │   │           ├── db/
-│   │           │   └── Database.scala        # Akses Database SQLite & Operasi CRUD
+│   │           │   └── Database.scala        # Akses Database SQLite, CRUD & Akun/Sesi
+│   │           ├── security/
+│   │           │   └── PasswordHasher.scala  # Hash Password PBKDF2 & Token Sesi
 │   │           ├── web/
 │   │           │   ├── FormParser.scala      # Form URL-Encoded Parser Fungsional Murni
 │   │           │   └── ViewTemplates.scala   # Antarmuka Gaptek Friendly (Bootstrap 5)
-│   │           └── Main.scala                # Server Web Cask & Routing HTTP
+│   │           └── Main.scala                # Server Web Cask, Routing HTTP & Autentikasi
 │   └─
 └── README.md
 ```
@@ -75,5 +83,13 @@ sbt run
 
 Setelah server aktif, buka peramban web (browser) di alamat:
 👉 **`http://localhost:8080`**
+
+Aplikasi akan mengarahkan Anda ke halaman login. Gunakan akun bawaan berikut:
+
+| Username | Password | Peran |
+|----------|----------|-------|
+| `admin`  | `admin123` | Administrator |
+
+> ⚠️ **Catatan keamanan:** akun bawaan hanya dibuat otomatis saat tabel `accounts` masih kosong. Untuk kebutuhan produksi, segera ganti password bawaan dan gunakan HTTPS (`secure = true` pada cookie sesi di `Main.scala`).
 
 ---
