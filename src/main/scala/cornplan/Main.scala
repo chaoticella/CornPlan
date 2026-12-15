@@ -24,7 +24,10 @@ object Main extends cask.MainRoutes {
 
   val serverBootId: String = UUID.randomUUID().toString
 
-  private def htmlResponse(body: String, statusCode: Int = 200): cask.Response[String] = {
+  private def htmlResponse(
+      body: String,
+      statusCode: Int = 200
+  ): cask.Response[String] = {
     cask.Response(
       data = body,
       statusCode = statusCode,
@@ -32,7 +35,10 @@ object Main extends cask.MainRoutes {
     )
   }
 
-  private def jsonResponse(body: String, statusCode: Int = 200): cask.Response[String] = {
+  private def jsonResponse(
+      body: String,
+      statusCode: Int = 200
+  ): cask.Response[String] = {
     cask.Response(
       data = body,
       statusCode = statusCode,
@@ -44,7 +50,10 @@ object Main extends cask.MainRoutes {
     cask.Response("", 303, Seq("Location" -> url))
   }
 
-  private def sessionCookie(token: String, maxAgeSeconds: Option[Int]): cask.Cookie = {
+  private def sessionCookie(
+      token: String,
+      maxAgeSeconds: Option[Int]
+  ): cask.Cookie = {
     cask.Cookie(
       name = SessionCookieName,
       value = token,
@@ -76,7 +85,7 @@ object Main extends cask.MainRoutes {
   ): cask.Response[String] = {
     currentAccount(request) match {
       case Some(account) => onUser(account)
-      case None => onGuest
+      case None          => onGuest
     }
   }
 
@@ -86,18 +95,28 @@ object Main extends cask.MainRoutes {
     wizardStates.getOrElse(account.id, SimulationWizardState.default)
   }
 
-  private def saveWizard(account: Account, state: SimulationWizardState): Unit = {
+  private def saveWizard(
+      account: Account,
+      state: SimulationWizardState
+  ): Unit = {
     wizardStates.update(account.id, state)
   }
 
-  private def parseStep1(form: Map[String, String], base: SimulationWizardState): SimulationWizardState = {
+  private def parseStep1(
+      form: Map[String, String],
+      base: SimulationWizardState
+  ): SimulationWizardState = {
     base.copy(
       planName = FormParser.getString(form, "planName", base.planName),
       landAreaHa = FormParser.getDouble(form, "landAreaHa", base.landAreaHa),
-      initialCapital = FormParser.getDouble(form, "initialCapital", base.initialCapital),
-      inflationPct = FormParser.getDouble(form, "inflationPct", base.inflationPct),
-      seedDiscountPct = FormParser.getDouble(form, "seedDiscountPct", base.seedDiscountPct),
-      sellingPricePerKg = FormParser.getDouble(form, "sellingPricePerKg", base.sellingPricePerKg)
+      initialCapital =
+        FormParser.getDouble(form, "initialCapital", base.initialCapital),
+      inflationPct =
+        FormParser.getDouble(form, "inflationPct", base.inflationPct),
+      seedDiscountPct =
+        FormParser.getDouble(form, "seedDiscountPct", base.seedDiscountPct),
+      sellingPricePerKg =
+        FormParser.getDouble(form, "sellingPricePerKg", base.sellingPricePerKg)
     )
   }
 
@@ -107,7 +126,11 @@ object Main extends cask.MainRoutes {
       products: List[Product]
   ): SimulationWizardState = {
     val quantities = products.map { product =>
-      val raw = FormParser.getDouble(form, s"qty_${product.id}", base.quantities.getOrElse(product.id, 0.0))
+      val raw = FormParser.getDouble(
+        form,
+        s"qty_${product.id}",
+        base.quantities.getOrElse(product.id, 0.0)
+      )
       product.id -> math.max(0.0, math.floor(raw))
     }.toMap
     base.copy(quantities = quantities)
@@ -117,12 +140,19 @@ object Main extends cask.MainRoutes {
       state: SimulationWizardState,
       hasil: HasilOptimasiAnggaran
   ): SimulationWizardState = {
-    val hasilMap = hasil.items.map(item => item.productId -> item.jumlahRekomendasi.toDouble).toMap
+    val hasilMap = hasil.items
+      .map(item => item.productId -> item.jumlahRekomendasi.toDouble)
+      .toMap
     state.copy(quantities = state.quantities ++ hasilMap)
   }
 
-  private def buildPlanFromWizard(state: SimulationWizardState, products: List[Product]): ProductionPlan = {
-    val nowStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+  private def buildPlanFromWizard(
+      state: SimulationWizardState,
+      products: List[Product]
+  ): ProductionPlan = {
+    val nowStr = LocalDateTime
+      .now()
+      .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
     val budgetItems = products.map { product =>
       BudgetItem(
         productId = product.id,
@@ -174,15 +204,20 @@ object Main extends cask.MainRoutes {
       msg: Option[String]
   ): cask.Response[String] = {
     val messageText = msg match {
-      case Some("applied") => Some("Rekomendasi strategi berhasil diterapkan ke kolom kebutuhan sarana produksi.")
+      case Some("applied") =>
+        Some(
+          "Rekomendasi strategi berhasil diterapkan ke kolom kebutuhan sarana produksi."
+        )
       case _ => None
     }
-    htmlResponse(ViewTemplates.simulationStep2Page(
-      Database.getAllProducts(),
-      state,
-      Some(account),
-      messageText
-    ))
+    htmlResponse(
+      ViewTemplates.simulationStep2Page(
+        Database.getAllProducts(),
+        state,
+        Some(account),
+        messageText
+      )
+    )
   }
 
   @cask.get("/login")
@@ -191,8 +226,8 @@ object Main extends cask.MainRoutes {
       case Some(_) =>
         cask.Redirect("/")
       case None =>
-        val notice = msg.collect {
-          case "logout" => "Anda telah berhasil keluar dari sistem. Sampai jumpa kembali!"
+        val notice = msg.collect { case "logout" =>
+          "Anda telah berhasil keluar dari sistem. Sampai jumpa kembali!"
         }
         htmlResponse(ViewTemplates.loginPage(noticeOpt = notice))
     }
@@ -224,7 +259,9 @@ object Main extends cask.MainRoutes {
       case None =>
         htmlResponse(
           ViewTemplates.loginPage(
-            errorOpt = Some("Username atau password salah. Periksa kembali data login Anda."),
+            errorOpt = Some(
+              "Username atau password salah. Periksa kembali data login Anda."
+            ),
             username = username
           ),
           statusCode = 401
@@ -263,19 +300,26 @@ object Main extends cask.MainRoutes {
   @cask.get("/simulate")
   def simulateEntry(request: cask.Request) = {
     requireUser(request)(cask.Redirect("/login")) { account =>
-      htmlResponse(ViewTemplates.simulationStep1Page(wizardOf(account), Some(account)))
+      htmlResponse(
+        ViewTemplates.simulationStep1Page(wizardOf(account), Some(account))
+      )
     }
   }
 
   @cask.get("/simulate/step-1")
   def simulateStep1(request: cask.Request) = {
     requireUser(request)(cask.Redirect("/login")) { account =>
-      htmlResponse(ViewTemplates.simulationStep1Page(wizardOf(account), Some(account)))
+      htmlResponse(
+        ViewTemplates.simulationStep1Page(wizardOf(account), Some(account))
+      )
     }
   }
 
   /** Menyimpan Halaman 1 ke state server lalu lanjut ke Halaman 2. */
-  private def saveStep1AndContinue(request: cask.Request, account: Account): cask.Response[String] = {
+  private def saveStep1AndContinue(
+      request: cask.Request,
+      account: Account
+  ): cask.Response[String] = {
     val rawBody = new String(request.readAllBytes(), "UTF-8")
     val form = FormParser.parse(rawBody)
     val nextState = parseStep1(form, wizardOf(account))
@@ -352,11 +396,13 @@ object Main extends cask.MainRoutes {
         case Some(state) =>
           val products = Database.getAllProducts()
           val (report, options) = runWizardSimulation(state, products)
-          htmlResponse(ViewTemplates.simulationReportPage(
-            report = report,
-            currentUser = Some(account),
-            optimizationOptions = options
-          ))
+          htmlResponse(
+            ViewTemplates.simulationReportPage(
+              report = report,
+              currentUser = Some(account),
+              optimizationOptions = options
+            )
+          )
       }
     }
   }
@@ -387,36 +433,52 @@ object Main extends cask.MainRoutes {
       val rawBody = new String(request.readAllBytes(), "UTF-8")
       val form = FormParser.parse(rawBody)
 
-      val planName = FormParser.getString(form, "planName", "Rencana Tanam Jagung")
+      val planName =
+        FormParser.getString(form, "planName", "Rencana Tanam Jagung")
       val landAreaHa = FormParser.getDouble(form, "landAreaHa", 1.0)
       val initialCapital = FormParser.getDouble(form, "initialCapital", 0.0)
       val inflationPct = FormParser.getDouble(form, "inflationPct", 0.0)
       val seedDiscountPct = FormParser.getDouble(form, "seedDiscountPct", 0.0)
-      val sellingPricePerKg = FormParser.getDouble(form, "sellingPricePerKg", 5500.0)
+      val sellingPricePerKg =
+        FormParser.getDouble(form, "sellingPricePerKg", 5500.0)
 
       val products = Database.getAllProducts()
       val budgetItems = products.flatMap { p =>
         val qty = FormParser.getDouble(form, s"qty_${p.id}", 0.0)
         if (qty > 0) {
-          val adjustedPrice = FunctionalCore.applyDynamicPricing(
-            BudgetItem(p.id, p.name, p.category, p.unit, p.basePrice, qty, p.basePrice),
-            inflationPct,
-            seedDiscountPct
-          ).adjustedPrice
+          val adjustedPrice = FunctionalCore
+            .applyDynamicPricing(
+              BudgetItem(
+                p.id,
+                p.name,
+                p.category,
+                p.unit,
+                p.basePrice,
+                qty,
+                p.basePrice
+              ),
+              inflationPct,
+              seedDiscountPct
+            )
+            .adjustedPrice
 
-          Some(BudgetItem(
-            productId = p.id,
-            productName = p.name,
-            category = p.category,
-            unit = p.unit,
-            unitPrice = p.basePrice,
-            quantity = qty,
-            adjustedPrice = adjustedPrice
-          ))
+          Some(
+            BudgetItem(
+              productId = p.id,
+              productName = p.name,
+              category = p.category,
+              unit = p.unit,
+              unitPrice = p.basePrice,
+              quantity = qty,
+              adjustedPrice = adjustedPrice
+            )
+          )
         } else None
       }
 
-      val nowStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+      val nowStr = LocalDateTime
+        .now()
+        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
       val plan = ProductionPlan(
         id = 0L,
         planName = planName,
@@ -439,11 +501,15 @@ object Main extends cask.MainRoutes {
     requireUser(request)(cask.Redirect("/login")) { account =>
       val plans = Database.getAllPlans()
       val messageText = msg match {
-        case Some("saved") => Some("Rencana tanam berhasil disimpan ke dalam database SQLite!")
-        case Some("deleted") => Some("Rencana tanam berhasil dihapus dari database.")
+        case Some("saved") =>
+          Some("Rencana tanam berhasil disimpan ke dalam database SQLite!")
+        case Some("deleted") =>
+          Some("Rencana tanam berhasil dihapus dari database.")
         case _ => None
       }
-      htmlResponse(ViewTemplates.plansHistoryPage(plans, messageText, Some(account)))
+      htmlResponse(
+        ViewTemplates.plansHistoryPage(plans, messageText, Some(account))
+      )
     }
   }
 
@@ -459,11 +525,13 @@ object Main extends cask.MainRoutes {
             modalAwal = report.plan.initialCapital,
             products = products
           )
-          htmlResponse(ViewTemplates.planDetailPage(
-            report = report,
-            optimizationOpt = Some(optimization),
-            currentUser = Some(account)
-          ))
+          htmlResponse(
+            ViewTemplates.planDetailPage(
+              report = report,
+              optimizationOpt = Some(optimization),
+              currentUser = Some(account)
+            )
+          )
         case None =>
           cask.Redirect("/plans")
       }
@@ -483,12 +551,17 @@ object Main extends cask.MainRoutes {
     requireUser(request)(cask.Redirect("/login")) { account =>
       val products = Database.getAllProducts()
       val messageText = msg match {
-        case Some("created") => Some("Sarana produksi baru berhasil ditambahkan ke database!")
-        case Some("updated") => Some("Data sarana produksi berhasil diperbarui!")
-        case Some("deleted") => Some("Sarana produksi berhasil dihapus dari database.")
+        case Some("created") =>
+          Some("Sarana produksi baru berhasil ditambahkan ke database!")
+        case Some("updated") =>
+          Some("Data sarana produksi berhasil diperbarui!")
+        case Some("deleted") =>
+          Some("Sarana produksi berhasil dihapus dari database.")
         case _ => None
       }
-      htmlResponse(ViewTemplates.productsPage(products, messageText, Some(account)))
+      htmlResponse(
+        ViewTemplates.productsPage(products, messageText, Some(account))
+      )
     }
   }
 
@@ -506,7 +579,14 @@ object Main extends cask.MainRoutes {
       val description = FormParser.getString(form, "description", "")
 
       if (name.nonEmpty) {
-        Database.createProduct(name, category, unit, basePrice, stock, description)
+        Database.createProduct(
+          name,
+          category,
+          unit,
+          basePrice,
+          stock,
+          description
+        )
       }
       seeOther("/products?msg=created")
     }
@@ -526,7 +606,15 @@ object Main extends cask.MainRoutes {
       val description = FormParser.getString(form, "description", "")
 
       if (name.nonEmpty) {
-        Database.updateProduct(id, name, category, unit, basePrice, stock, description)
+        Database.updateProduct(
+          id,
+          name,
+          category,
+          unit,
+          basePrice,
+          stock,
+          description
+        )
       }
       seeOther("/products?msg=updated")
     }
@@ -540,24 +628,38 @@ object Main extends cask.MainRoutes {
     }
   }
 
-
   @cask.get("/api/products")
   def apiProducts(request: cask.Request) = {
     currentAccount(request) match {
       case None =>
-        jsonResponse("""{"error":"Unauthorized","message":"Silakan login terlebih dahulu."}""", 401)
+        jsonResponse(
+          """{"error":"Unauthorized","message":"Silakan login terlebih dahulu."}""",
+          401
+        )
       case Some(_) =>
         val products = Database.getAllProducts()
-        val json = products.map { p =>
-          s"""{"id":${p.id},"name":"${escape(p.name)}","category":"${escape(p.category)}","unit":"${escape(p.unit)}","basePrice":${p.basePrice},"stock":${p.stock},"description":"${escape(p.description)}"}"""
-        }.mkString("[", ",", "]")
+        val json = products
+          .map { p =>
+            s"""{"id":${p.id},"name":"${escape(p.name)}","category":"${escape(
+                p.category
+              )}","unit":"${escape(
+                p.unit
+              )}","basePrice":${p.basePrice},"stock":${p.stock},"description":"${escape(
+                p.description
+              )}"}"""
+          }
+          .mkString("[", ",", "]")
         jsonResponse(json)
     }
   }
 
   private def escape(s: String): String = {
     if (s == null) ""
-    else s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "")
+    else
+      s.replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "")
   }
 
   println("=" * 70)

@@ -11,21 +11,31 @@ object PlansHistoryPage {
       messageOpt: Option[String] = None,
       currentUser: Option[Account] = None
   ): String = {
-    val alertHtml = messageOpt.map(msg => UiComponents.alertBox(msg, "success")).getOrElse("")
+    val alertHtml =
+      messageOpt.map(msg => UiComponents.alertBox(msg, "success")).getOrElse("")
 
     val header = UiComponents.pageHeader(
       title = "Riwayat Rencana",
       subtitle = "Review and manage your saved production plans.",
-      actionsHtml = UiComponents.primaryLinkButton("Buat Simulasi Baru", "/simulate/step-1", Some("plus"))
+      actionsHtml = UiComponents.primaryLinkButton(
+        "Buat Simulasi Baru",
+        "/simulate/step-1",
+        Some("plus")
+      )
     )
 
     val bodyCard = if (plans.isEmpty) {
       UiComponents.contentCard(
         UiComponents.emptyState(
           title = "Belum Ada Riwayat Rencana",
-          description = "Belum ada rencana tanam yang tersimpan di database. Buat simulasi pertama Anda untuk melihat hasil analisis.",
+          description =
+            "Belum ada rencana tanam yang tersimpan di database. Buat simulasi pertama Anda untuk melihat hasil analisis.",
           iconName = "history",
-          actionHtml = UiComponents.primaryLinkButton("Buat Simulasi Baru", "/simulate/step-1", Some("plus"))
+          actionHtml = UiComponents.primaryLinkButton(
+            "Buat Simulasi Baru",
+            "/simulate/step-1",
+            Some("plus")
+          )
         )
       )
     } else {
@@ -34,9 +44,13 @@ object PlansHistoryPage {
           s"""
           <tr>
             <td><strong>${escapeHtml(p.planName)}</strong></td>
-            <td class="cp-text-small cp-text-muted">${escapeHtml(p.createdAt)}</td>
+            <td class="cp-text-small cp-text-muted">${escapeHtml(
+              p.createdAt
+            )}</td>
             <td class="text-center">${formatQuantity(p.landAreaHa)} Ha</td>
-            <td class="text-end cp-currency">${formatRupiah(p.initialCapital)}</td>
+            <td class="text-end cp-currency">${formatRupiah(
+              p.initialCapital
+            )}</td>
             <td class="text-center">
               <div class="d-inline-flex align-items-center gap-2">
                 <a href="/plans/view/${p.id}" class="cp-btn cp-btn-outline cp-btn-sm">
@@ -46,7 +60,9 @@ object PlansHistoryPage {
                 <form action="/plans/delete/${p.id}"
                       method="POST"
                       class="d-inline"
-                      data-confirm="Apakah Anda yakin ingin menghapus rencana '${escapeHtml(p.planName)}'?">
+                      data-confirm="Apakah Anda yakin ingin menghapus rencana '${escapeHtml(
+              p.planName
+            )}'?">
                   <button type="submit" class="cp-btn cp-btn-danger-outline cp-btn-sm" title="Hapus rencana">
                     ${icon("trash-2", "lucide-sm")}
                     <span>Hapus</span>
@@ -72,8 +88,12 @@ object PlansHistoryPage {
 
       UiComponents.contentCard(
         s"""
-        ${UiComponents.sectionHeader("Daftar Rencana Tersimpan", Some(s"Total ${plans.size} rencana tercatat di database SQLite"))}
-        ${UiComponents.responsiveTable(tableHeaders, s"<tbody>$rowsHtml</tbody>")}
+        ${UiComponents.sectionHeader(
+            "Daftar Rencana Tersimpan",
+            Some(s"Total ${plans.size} rencana tercatat di database SQLite")
+          )}
+        ${UiComponents
+            .responsiveTable(tableHeaders, s"<tbody>$rowsHtml</tbody>")}
         """
       )
     }

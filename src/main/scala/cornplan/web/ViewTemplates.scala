@@ -53,7 +53,13 @@ object ViewTemplates {
       savedMessage: Option[String] = None,
       optimizationOptions: List[HasilOptimasiAnggaran] = Nil
   ): String = {
-    SimulationPage.renderReport(report, optimizationOpt, currentUser, savedMessage, optimizationOptions)
+    SimulationPage.renderReport(
+      report,
+      optimizationOpt,
+      currentUser,
+      savedMessage,
+      optimizationOptions
+    )
   }
 
   def productsPage(
