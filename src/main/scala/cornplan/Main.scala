@@ -248,10 +248,15 @@ object Main extends cask.MainRoutes {
     )
   }
 
+  @cask.staticResources("/public")
+  def staticPublic() = "public"
+
   @cask.get("/")
   def index(request: cask.Request) = {
     requireUser(request)(cask.Redirect("/login")) { account =>
-      htmlResponse(ViewTemplates.simulationStep1Page(wizardOf(account), Some(account)))
+      val plans = Database.getAllPlans()
+      val products = Database.getAllProducts()
+      htmlResponse(ViewTemplates.dashboardPage(plans, products, Some(account)))
     }
   }
 
@@ -454,12 +459,10 @@ object Main extends cask.MainRoutes {
             modalAwal = report.plan.initialCapital,
             products = products
           )
-          htmlResponse(ViewTemplates.simulationPage(
-            products,
-            Some(report),
-            Some(s"Menampilkan Rencana: ${plan.planName} (Tersimpan di Database)"),
-            Some(account),
-            Some(optimization)
+          htmlResponse(ViewTemplates.planDetailPage(
+            report = report,
+            optimizationOpt = Some(optimization),
+            currentUser = Some(account)
           ))
         case None =>
           cask.Redirect("/plans")

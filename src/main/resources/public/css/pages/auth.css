@@ -1,0 +1,181 @@
+/* ==========================================================================
+   CornPlan Auth / Login Page
+   ========================================================================== */
+
+.cp-auth-body {
+  min-height: 100vh;
+  background-color: var(--cp-ivory);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.cp-auth-shell {
+  width: 100%;
+  max-width: 920px;
+}
+
+.cp-auth-card {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  background-color: var(--cp-white);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  box-shadow: var(--cp-shadow-md);
+  overflow: hidden;
+}
+
+.cp-auth-brand {
+  position: relative;
+  background-color: var(--cp-forest);
+  color: var(--cp-white);
+  padding: 40px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.cp-auth-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(120, 151, 120, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 15% 88%, rgba(230, 237, 228, 0.12) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.cp-auth-brand-content {
+  position: relative;
+  z-index: 1;
+}
+
+.cp-auth-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cp-white);
+  margin-bottom: 24px;
+}
+
+.cp-auth-logo-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: rgba(230, 237, 228, 0.16);
+  border: 1px solid rgba(230, 237, 228, 0.26);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cp-light-sage);
+}
+
+.cp-auth-tagline {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgba(230, 237, 228, 0.85);
+  margin-bottom: 24px;
+}
+
+.cp-auth-illustration {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 20px;
+}
+
+.cp-auth-features {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 18px;
+}
+
+.cp-auth-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: rgba(230, 237, 228, 0.9);
+}
+
+.cp-auth-feature .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--cp-light-sage);
+}
+
+.cp-auth-form-panel {
+  padding: 44px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cp-auth-title {
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cp-text-primary);
+  margin-bottom: 6px;
+}
+
+.cp-auth-subtitle {
+  font-size: 0.875rem;
+  color: var(--cp-text-secondary);
+  margin-bottom: 26px;
+}
+
+.cp-password-wrap {
+  position: relative;
+}
+
+.cp-password-wrap .cp-form-control {
+  padding-right: 42px;
+}
+
+.cp-password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--cp-text-secondary);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cp-password-toggle:hover {
+  background-color: var(--cp-ivory);
+  color: var(--cp-text-primary);
+}
+
+.cp-auth-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .cp-auth-card {
+    grid-template-columns: 1fr;
+  }
+  .cp-auth-brand {
+    display: none;
+  }
+  .cp-auth-form-panel {
+    padding: 32px 24px;
+  }
+}

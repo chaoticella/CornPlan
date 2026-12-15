@@ -1,0 +1,222 @@
+/* ==========================================================================
+   CornPlan Simulation Wizard & Report Pages
+   ========================================================================== */
+
+/* Stepper */
+.cp-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background-color: var(--cp-white);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--cp-shadow-xs);
+}
+
+.cp-step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--cp-radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cp-text-secondary);
+  background-color: var(--cp-ivory);
+  border: 1px solid var(--cp-border);
+}
+
+.cp-step-item.active {
+  background-color: var(--cp-forest);
+  border-color: var(--cp-forest);
+  color: var(--cp-white);
+  font-weight: 600;
+}
+
+.cp-step-item.done {
+  background-color: var(--cp-light-sage);
+  border-color: var(--cp-success-border);
+  color: var(--cp-forest);
+  font-weight: 600;
+}
+
+.cp-step-divider {
+  color: var(--cp-text-secondary);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Step 1 Form Sections */
+.cp-form-section {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.cp-form-section:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.cp-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cp-text-primary);
+  margin-bottom: 14px;
+}
+
+.cp-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background-color: var(--cp-light-sage);
+  color: var(--cp-forest);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Step 2 Context Summary & Live Total Bar */
+.cp-sim-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background-color: var(--cp-white);
+  border: 1px solid var(--cp-border);
+  border-left: 4px solid var(--cp-pine);
+  border-radius: var(--cp-radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.cp-sim-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.8125rem;
+  color: var(--cp-text-secondary);
+  margin-top: 4px;
+}
+
+.cp-sim-meta-list strong {
+  color: var(--cp-text-primary);
+}
+
+.cp-qty-input {
+  width: 96px;
+  text-align: center;
+  font-weight: 600;
+  margin: 0 auto;
+}
+
+.cp-live-total-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: var(--cp-ivory);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  padding: 14px 18px;
+  margin-top: 18px;
+}
+
+/* Report Status Banner */
+.cp-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--cp-radius-md);
+  border: 1px solid transparent;
+  margin-bottom: 22px;
+}
+
+.cp-status-banner.safe {
+  background-color: var(--cp-light-sage);
+  border-color: var(--cp-success-border);
+  color: var(--cp-forest);
+}
+
+.cp-status-banner.danger {
+  background-color: var(--cp-danger-bg);
+  border-color: var(--cp-danger-border);
+  color: var(--cp-danger-text);
+}
+
+.cp-status-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--cp-radius-sm);
+  background-color: var(--cp-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Optimizer Strategy Tabs */
+.cp-strategy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cp-strategy-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border);
+  background-color: var(--cp-ivory);
+  color: var(--cp-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--cp-transition), border-color var(--cp-transition), color var(--cp-transition);
+}
+
+.cp-strategy-tab.active {
+  background-color: var(--cp-forest);
+  border-color: var(--cp-forest);
+  color: var(--cp-white);
+}
+
+.cp-strategy-tab .cp-tab-price {
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--cp-text-primary);
+}
+
+.cp-strategy-panel {
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  padding: 18px;
+  background-color: var(--cp-white);
+}
+
+@media (max-width: 767.98px) {
+  .cp-stepper {
+    justify-content: flex-start;
+  }
+  .cp-step-divider {
+    display: none;
+  }
+}

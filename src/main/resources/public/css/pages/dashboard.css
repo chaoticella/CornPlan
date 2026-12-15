@@ -1,0 +1,157 @@
+/* ==========================================================================
+   CornPlan Dashboard Page
+   ========================================================================== */
+
+.cp-welcome-banner {
+  position: relative;
+  background-color: var(--cp-white);
+  border: 1px solid var(--cp-border);
+  border-left: 4px solid var(--cp-forest);
+  border-radius: var(--cp-radius-lg);
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  box-shadow: var(--cp-shadow-sm);
+}
+
+.cp-welcome-pattern {
+  position: absolute;
+  right: -20px;
+  top: -20px;
+  width: 240px;
+  height: 180px;
+  background-image: radial-gradient(var(--cp-light-sage) 2px, transparent 2px);
+  background-size: 16px 16px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.cp-welcome-content {
+  position: relative;
+  z-index: 1;
+}
+
+.cp-welcome-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cp-pine);
+  background-color: var(--cp-light-sage);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.cp-welcome-actions {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dashboard Two-Column Lower Grid */
+.cp-dashboard-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 20px;
+}
+
+.cp-latest-plan-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.cp-meta-tile {
+  background-color: var(--cp-ivory);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  padding: 12px 14px;
+}
+
+.cp-meta-label {
+  font-size: 0.75rem;
+  color: var(--cp-text-secondary);
+  margin-bottom: 4px;
+}
+
+.cp-meta-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cp-text-primary);
+}
+
+/* Quick Action Cards */
+.cp-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cp-action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--cp-white);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-text-primary);
+  transition: border-color var(--cp-transition), background-color var(--cp-transition), box-shadow var(--cp-transition);
+}
+
+.cp-action-card:hover {
+  border-color: var(--cp-pine);
+  background-color: var(--cp-ivory);
+  box-shadow: var(--cp-shadow-xs);
+  color: var(--cp-forest);
+}
+
+.cp-action-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--cp-radius-sm);
+  background-color: var(--cp-light-sage);
+  color: var(--cp-forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cp-action-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cp-action-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.cp-action-desc {
+  font-size: 0.8125rem;
+  color: var(--cp-text-secondary);
+}
+
+@media (max-width: 991.98px) {
+  .cp-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cp-welcome-banner {
+    padding: 20px;
+  }
+  .cp-latest-plan-meta {
+    grid-template-columns: 1fr;
+  }
+}

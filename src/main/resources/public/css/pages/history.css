@@ -1,0 +1,40 @@
+/* ==========================================================================
+   CornPlan Plans History & Plan Detail Pages
+   ========================================================================== */
+
+.cp-detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cp-detail-item {
+  background-color: var(--cp-ivory);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  padding: 12px 14px;
+}
+
+.cp-detail-label {
+  font-size: 0.75rem;
+  color: var(--cp-text-secondary);
+  margin-bottom: 4px;
+}
+
+.cp-detail-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cp-text-primary);
+}
+
+@media (max-width: 991.98px) {
+  .cp-detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cp-detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   CornPlan Products (Sarana Produksi) Page
+   ========================================================================== */
+
+.cp-category-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-cat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background-color: var(--cp-light-sage);
+  color: var(--cp-forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cp-cat-icon .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.cp-products-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cp-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+
+.cp-search-box .lucide {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cp-text-secondary);
+  pointer-events: none;
+}
+
+.cp-search-box .cp-form-control {
+  padding-left: 36px;
+}
+
+.cp-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

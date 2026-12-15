@@ -1,0 +1,174 @@
+/* ==========================================================================
+   CornPlan Design System — Core Tokens & Base Styles
+   ========================================================================== */
+
+:root {
+  /* Color Palette */
+  --cp-forest: #193D2B;
+  --cp-forest-dark: #122D1F;
+  --cp-forest-light: #224E38;
+  --cp-pine: #315B40;
+  --cp-pine-hover: #274A33;
+  --cp-sage: #789778;
+  --cp-light-sage: #E6EDE4;
+  --cp-ivory: #F5F5EF;
+  --cp-white: #FFFFFF;
+  --cp-border: #E5E9E2;
+  --cp-text-primary: #26352B;
+  --cp-text-secondary: #778278;
+  --cp-warning: #D9A441;
+  --cp-warning-bg: #FBF5E6;
+  --cp-warning-border: #EED9A7;
+  --cp-warning-text: #8A6216;
+  --cp-danger: #C65C50;
+  --cp-danger-bg: #FAECEB;
+  --cp-danger-border: #E8C0BC;
+  --cp-danger-text: #8E362C;
+  --cp-success: #315B40;
+  --cp-success-bg: #E6EDE4;
+  --cp-success-border: #C4D6BF;
+  --cp-info-bg: #EDF3F5;
+  --cp-info-border: #C9DCE2;
+  --cp-info-text: #2B5666;
+
+  /* Typography */
+  --cp-font-sans: 'Inter', system-ui, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --cp-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Layout Dimensions */
+  --cp-sidebar-width: 250px;
+  --cp-sidebar-collapsed: 72px;
+  --cp-topbar-height: 64px;
+
+  /* Elevation & Shape */
+  --cp-radius-sm: 8px;
+  --cp-radius-md: 12px;
+  --cp-radius-lg: 14px;
+  --cp-shadow-xs: 0 1px 2px rgba(25, 61, 43, 0.04);
+  --cp-shadow-sm: 0 2px 8px rgba(25, 61, 43, 0.05);
+  --cp-shadow-md: 0 6px 20px rgba(25, 61, 43, 0.08);
+  --cp-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cp-ivory);
+  color: var(--cp-text-primary);
+  font-family: var(--cp-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--cp-text-primary);
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--cp-pine);
+  text-decoration: none;
+  transition: color var(--cp-transition);
+}
+
+a:hover {
+  color: var(--cp-forest);
+}
+
+/* Typography Hierarchy */
+.cp-page-title {
+  font-size: 1.75rem; /* 28px */
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cp-text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.cp-page-subtitle {
+  font-size: 0.9375rem;
+  color: var(--cp-text-secondary);
+  margin-bottom: 0;
+}
+
+.cp-section-title {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cp-text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.cp-card-title {
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 500;
+  color: var(--cp-text-primary);
+}
+
+.cp-text-muted {
+  color: var(--cp-text-secondary) !important;
+}
+
+.cp-text-small {
+  font-size: 0.8125rem; /* 13px */
+}
+
+.cp-text-xs {
+  font-size: 0.75rem; /* 12px */
+}
+
+.cp-currency {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Lucide Icon Alignment */
+.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.lucide-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.lucide-lg {
+  width: 22px;
+  height: 22px;
+}
+
+.lucide-xl {
+  width: 28px;
+  height: 28px;
+}
+
+/* Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--cp-pine);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+  .cp-page-title {
+    font-size: 1.5rem;
+  }
+}
