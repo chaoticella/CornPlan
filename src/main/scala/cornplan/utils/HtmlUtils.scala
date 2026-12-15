@@ -1,8 +1,13 @@
 package cornplan.utils
 
 import cornplan.functional.FunctionalCore
+import cornplan.model.Account
 
 object HtmlUtils {
+
+  def canSimulate(currentUser: Option[Account]): Boolean = {
+    !currentUser.exists(_.role.equalsIgnoreCase("Pengelola Usaha Pertanian"))
+  }
 
   def escapeHtml(text: String): String = {
     Option(text)

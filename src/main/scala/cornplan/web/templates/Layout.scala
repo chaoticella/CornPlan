@@ -1,7 +1,7 @@
 package cornplan.web.templates
 
 import cornplan.model.Account
-import cornplan.utils.HtmlUtils.{escapeHtml, icon}
+import cornplan.utils.HtmlUtils.{canSimulate, escapeHtml, icon}
 import cornplan.web.components.UiComponents
 import java.time.Year
 
@@ -25,6 +25,8 @@ object Layout {
       pageJs: Seq[String] = Nil
   ): String = {
     val currentYear = Year.now().getValue
+    val allowSimulate = canSimulate(currentUser)
+    val visibleNavItems = navItems.filter(item => item.id != "simulasi" || allowSimulate)
     val extraCssLinks = pageCss
       .map(path => s"""  <link href="${escapeHtml(path)}" rel="stylesheet">""")
       .mkString("\n")
@@ -32,7 +34,7 @@ object Layout {
       .map(path => s"""  <script src="${escapeHtml(path)}"></script>""")
       .mkString("\n")
 
-    val navLinksHtml = navItems
+    val navLinksHtml = visibleNavItems
       .map { item =>
         val activeCls = if (item.id == activeTab) " active" else ""
         s"""

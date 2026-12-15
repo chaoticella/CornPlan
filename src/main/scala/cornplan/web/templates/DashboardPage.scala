@@ -1,7 +1,7 @@
 package cornplan.web.templates
 
 import cornplan.model.{Account, Product, ProductionPlan}
-import cornplan.utils.HtmlUtils.{escapeHtml, formatQuantity, formatRupiah, icon}
+import cornplan.utils.HtmlUtils.{canSimulate, escapeHtml, formatQuantity, formatRupiah, icon}
 import cornplan.web.components.UiComponents
 
 object DashboardPage {
@@ -11,6 +11,7 @@ object DashboardPage {
       products: List[Product],
       currentUser: Option[Account] = None
   ): String = {
+    val allowSimulate = canSimulate(currentUser)
     val totalPlans = plans.size
     val totalLandHa = plans.map(_.landAreaHa).sum
     val totalPlannedCapital = plans.map(_.initialCapital).sum
@@ -32,7 +33,7 @@ object DashboardPage {
         <p class="cp-page-subtitle">Overview of your corn production planning.</p>
       </div>
       <div class="cp-welcome-actions">
-        ${UiComponents.primaryLinkButton("Create New Plan", "/simulate/step-1", Some("plus"), "cp-btn-lg")}
+        ${if (allowSimulate) UiComponents.primaryLinkButton("Create New Plan", "/simulate/step-1", Some("plus"), "cp-btn-lg") else ""}
       </div>
     </section>
     """
@@ -110,9 +111,9 @@ object DashboardPage {
         )}
         ${UiComponents.emptyState(
           title = "Belum Ada Rencana Produksi",
-          description = "Anda belum menyimpan rencana produksi jagung. Mulai simulasi pertama untuk menghitung kebutuhan modal dan proyeksi panen.",
+          description = if (allowSimulate) "Anda belum menyimpan rencana produksi jagung. Mulai simulasi pertama untuk menghitung kebutuhan modal dan proyeksi panen." else "Belum ada rencana produksi jagung yang tersimpan.",
           iconName = "calendar-days",
-          actionHtml = UiComponents.primaryLinkButton("Buat Rencana Pertama", "/simulate/step-1", Some("plus"))
+          actionHtml = if (allowSimulate) UiComponents.primaryLinkButton("Buat Rencana Pertama", "/simulate/step-1", Some("plus")) else ""
         )}
         """
     }
@@ -123,6 +124,8 @@ object DashboardPage {
       subtitle = Some("Pintasan menuju fitur utama CornPlan")
     )}
     <div class="cp-quick-actions">
+      ${if (allowSimulate) {
+        s"""
       <a href="/simulate/step-1" class="cp-action-card">
         <span class="cp-action-icon">${icon("calculator")}</span>
         <div class="cp-action-body">
@@ -131,6 +134,8 @@ object DashboardPage {
         </div>
         ${icon("arrow-up-right", "lucide-sm")}
       </a>
+        """
+      } else ""}
 
       <a href="/products" class="cp-action-card">
         <span class="cp-action-icon">${icon("package")}</span>

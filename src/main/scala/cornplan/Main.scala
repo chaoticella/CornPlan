@@ -297,9 +297,18 @@ object Main extends cask.MainRoutes {
     }
   }
 
+  private def requireSimulator(
+      request: cask.Request
+  )(onAllowed: Account => cask.Response[String]): cask.Response[String] = {
+    requireUser(request)(seeOther("/login")) { account =>
+      if (cornplan.utils.HtmlUtils.canSimulate(Some(account))) onAllowed(account)
+      else seeOther("/")
+    }
+  }
+
   @cask.get("/simulate")
   def simulateEntry(request: cask.Request) = {
-    requireUser(request)(cask.Redirect("/login")) { account =>
+    requireSimulator(request) { account =>
       htmlResponse(
         ViewTemplates.simulationStep1Page(wizardOf(account), Some(account))
       )
@@ -308,7 +317,7 @@ object Main extends cask.MainRoutes {
 
   @cask.get("/simulate/step-1")
   def simulateStep1(request: cask.Request) = {
-    requireUser(request)(cask.Redirect("/login")) { account =>
+    requireSimulator(request) { account =>
       htmlResponse(
         ViewTemplates.simulationStep1Page(wizardOf(account), Some(account))
       )
@@ -329,7 +338,7 @@ object Main extends cask.MainRoutes {
 
   @cask.post("/simulate/step-1")
   def handleSimulateStep1(request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { account =>
+    requireSimulator(request) { account =>
       saveStep1AndContinue(request, account)
     }
   }
@@ -337,7 +346,7 @@ object Main extends cask.MainRoutes {
   /** Alias kompatibilitas untuk form lama yang masih mem-POST ke /simulate. */
   @cask.post("/simulate")
   def handleSimulateLegacy(request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { account =>
+    requireSimulator(request) { account =>
       saveStep1AndContinue(request, account)
     }
   }
@@ -348,7 +357,7 @@ object Main extends cask.MainRoutes {
       msg: Option[String] = None,
       strategi: Option[String] = None
   ) = {
-    requireUser(request)(cask.Redirect("/login")) { account =>
+    requireSimulator(request) { account =>
       wizardStates.get(account.id) match {
         case None =>
           seeOther("/simulate/step-1")
@@ -377,7 +386,7 @@ object Main extends cask.MainRoutes {
 
   @cask.post("/simulate/step-2")
   def handleSimulateStep2(request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { account =>
+    requireSimulator(request) { account =>
       val rawBody = new String(request.readAllBytes(), "UTF-8")
       val form = FormParser.parse(rawBody)
       val products = Database.getAllProducts()
@@ -389,7 +398,7 @@ object Main extends cask.MainRoutes {
 
   @cask.get("/simulate/report")
   def simulateReport(request: cask.Request) = {
-    requireUser(request)(cask.Redirect("/login")) { account =>
+    requireSimulator(request) { account =>
       wizardStates.get(account.id) match {
         case None =>
           seeOther("/simulate/step-1")
@@ -409,7 +418,7 @@ object Main extends cask.MainRoutes {
 
   @cask.post("/simulate/apply-recommendation")
   def handleApplyRecommendation(request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { account =>
+    requireSimulator(request) { account =>
       wizardStates.get(account.id) match {
         case None =>
           seeOther("/simulate/step-1")
@@ -429,7 +438,7 @@ object Main extends cask.MainRoutes {
 
   @cask.post("/save-plan")
   def handleSavePlan(request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { _ =>
+    requireSimulator(request) { _ =>
       val rawBody = new String(request.readAllBytes(), "UTF-8")
       val form = FormParser.parse(rawBody)
 
@@ -540,7 +549,7 @@ object Main extends cask.MainRoutes {
 
   @cask.post("/plans/delete/:id")
   def deletePlan(id: Long, request: cask.Request) = {
-    requireUser(request)(seeOther("/login")) { _ =>
+    requireSimulator(request) { _ =>
       Database.deletePlan(id)
       seeOther("/plans?msg=deleted")
     }

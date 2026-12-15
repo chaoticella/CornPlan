@@ -1,7 +1,7 @@
 package cornplan.web.templates
 
 import cornplan.model.{Account, ProductionPlan}
-import cornplan.utils.HtmlUtils.{escapeHtml, formatQuantity, formatRupiah, icon}
+import cornplan.utils.HtmlUtils.{canSimulate, escapeHtml, formatQuantity, formatRupiah, icon}
 import cornplan.web.components.UiComponents
 
 object PlansHistoryPage {
@@ -11,31 +11,39 @@ object PlansHistoryPage {
       messageOpt: Option[String] = None,
       currentUser: Option[Account] = None
   ): String = {
+    val allowSimulate = canSimulate(currentUser)
     val alertHtml =
       messageOpt.map(msg => UiComponents.alertBox(msg, "success")).getOrElse("")
 
     val header = UiComponents.pageHeader(
       title = "Riwayat Rencana",
       subtitle = "Review and manage your saved production plans.",
-      actionsHtml = UiComponents.primaryLinkButton(
-        "Buat Simulasi Baru",
-        "/simulate/step-1",
-        Some("plus")
-      )
+      actionsHtml = if (allowSimulate) {
+        UiComponents.primaryLinkButton(
+          "Buat Simulasi Baru",
+          "/simulate/step-1",
+          Some("plus")
+        )
+      } else ""
     )
 
     val bodyCard = if (plans.isEmpty) {
       UiComponents.contentCard(
         UiComponents.emptyState(
           title = "Belum Ada Riwayat Rencana",
-          description =
-            "Belum ada rencana tanam yang tersimpan di database. Buat simulasi pertama Anda untuk melihat hasil analisis.",
+          description = if (allowSimulate) {
+            "Belum ada rencana tanam yang tersimpan di database. Buat simulasi pertama Anda untuk melihat hasil analisis."
+          } else {
+            "Belum ada rencana tanam yang tersimpan di database."
+          },
           iconName = "history",
-          actionHtml = UiComponents.primaryLinkButton(
-            "Buat Simulasi Baru",
-            "/simulate/step-1",
-            Some("plus")
-          )
+          actionHtml = if (allowSimulate) {
+            UiComponents.primaryLinkButton(
+              "Buat Simulasi Baru",
+              "/simulate/step-1",
+              Some("plus")
+            )
+          } else ""
         )
       )
     } else {
@@ -57,17 +65,21 @@ object PlansHistoryPage {
                   ${icon("arrow-up-right", "lucide-sm")}
                   <span>View Details</span>
                 </a>
+                ${if (allowSimulate) {
+                  s"""
                 <form action="/plans/delete/${p.id}"
                       method="POST"
                       class="d-inline"
                       data-confirm="Apakah Anda yakin ingin menghapus rencana '${escapeHtml(
-              p.planName
-            )}'?">
+                    p.planName
+                  )}'?">
                   <button type="submit" class="cp-btn cp-btn-danger-outline cp-btn-sm" title="Hapus rencana">
                     ${icon("trash-2", "lucide-sm")}
                     <span>Hapus</span>
                   </button>
                 </form>
+                  """
+                } else ""}
               </div>
             </td>
           </tr>

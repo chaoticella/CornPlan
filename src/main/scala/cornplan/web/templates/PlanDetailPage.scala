@@ -1,7 +1,7 @@
 package cornplan.web.templates
 
 import cornplan.model.{Account, FullSimulationReport, HasilOptimasiAnggaran}
-import cornplan.utils.HtmlUtils.{escapeHtml, formatQuantity, formatRupiah, icon}
+import cornplan.utils.HtmlUtils.{canSimulate, escapeHtml, formatQuantity, formatRupiah, icon}
 import cornplan.web.components.UiComponents
 
 object PlanDetailPage {
@@ -12,12 +12,10 @@ object PlanDetailPage {
       currentUser: Option[Account] = None
   ): String = {
     val plan = report.plan
+    val allowSimulate = canSimulate(currentUser)
 
-    val header = UiComponents.pageHeader(
-      title = plan.planName,
-      subtitle = s"Detail rencana produksi tersimpan pada ${plan.createdAt}",
-      actionsHtml = s"""
-        ${UiComponents.outlineLinkButton("Kembali ke Riwayat", "/plans", Some("arrow-left"))}
+    val deleteFormHtml = if (allowSimulate) {
+      s"""
         <form action="/plans/delete/${plan.id}"
               method="POST"
               class="d-inline"
@@ -27,6 +25,15 @@ object PlanDetailPage {
             <span>Hapus Rencana</span>
           </button>
         </form>
+      """
+    } else ""
+
+    val header = UiComponents.pageHeader(
+      title = plan.planName,
+      subtitle = s"Detail rencana produksi tersimpan pada ${plan.createdAt}",
+      actionsHtml = s"""
+        ${UiComponents.outlineLinkButton("Kembali ke Riwayat", "/plans", Some("arrow-left"))}
+        $deleteFormHtml
       """
     )
 
