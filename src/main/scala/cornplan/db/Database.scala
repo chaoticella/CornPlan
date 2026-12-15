@@ -484,13 +484,21 @@ object Database {
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
   private def seedDefaultAccount(): Unit = {
-    if (countAccounts() == 0L) {
-      createAccount(
-        username = "admin",
-        password = "admin123",
-        fullName = "Admin",
-        role = "Admin"
-      )
+    val defaultAccounts = List(
+      ("admin", "admin123", "Admin", "Admin"),
+      ("keuangan", "keuangan123", "Staff Keuangan", "Staff Keuangan"),
+      ("pengelola", "pengelola123", "Pengelola Usaha Pertanian", "Pengelola Usaha Pertanian")
+    )
+
+    defaultAccounts.foreach { case (username, password, fullName, role) =>
+      if (getAccountByUsername(username).isEmpty) {
+        createAccount(
+          username = username,
+          password = password,
+          fullName = fullName,
+          role = role
+        )
+      }
     }
   }
 

@@ -89,6 +89,8 @@ Aplikasi akan mengarahkan Anda ke halaman login. Gunakan akun bawaan berikut:
 | Username | Password | Peran |
 |----------|----------|-------|
 | `admin`  | `admin123` | Administrator |
+|`keuangan`| `keuangan123`| `Staff Keuangan`|
+|`pengelola`| `pengelola123`| `Pengelola Usaha Pertanian`|
 
 > ⚠️ **Catatan keamanan:** akun bawaan hanya dibuat otomatis saat tabel `accounts` masih kosong. Untuk kebutuhan produksi, segera ganti password bawaan dan gunakan HTTPS (`secure = true` pada cookie sesi di `Main.scala`).
 
